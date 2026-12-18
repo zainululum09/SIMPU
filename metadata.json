@@ -1,6 +1,0 @@
-{
-  "name": "SIMPU — Sistem Manajemen Peserta Ujian Sekolah",
-  "description": "Aplikasi manajemen peserta ujian sekolah offline: import Excel, penomoran peserta, kelas khusus dinamis, distribusi ruang round-robin, denah zigzag, jadwal, dan cetak dokumen PDF.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
