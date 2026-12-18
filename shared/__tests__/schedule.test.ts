@@ -758,6 +758,243 @@ describe('Schedule & Subject Class Applicability', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('supports standalone Kartu Ujian Praktik (Kelas 9, A6, custom subjects, blank date/paraf)', async () => {
+    const { PDFDocument } = await import('pdf-lib');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'simpu-praktik-'));
+    const examDb = new ExamDatabase(tmpDir);
+    try {
+      const svc = new ExamService(examDb);
+      svc.updateSchoolSettings({
+        nama_sekolah: "SMP IBNU 'AQIL",
+        nama_kepsek: 'Ade Irawan, S.Pd.I',
+        lokasi_pengesahan: 'Bogor',
+        tanggal_pengesahan: '2026-04-13',
+      });
+
+      // Create an existing DB event containing mixed grades (only Grade 9 should appear in eventSources)
+      const ev = svc.createEvent({
+        nama: 'ASAS Genap Campur',
+        jenis: 'ASAS',
+        tahun_ajaran: '2025/2026',
+        semester: 'Genap',
+        tanggal_mulai: '2026-06-01',
+        tanggal_selesai: '2026-06-05',
+      });
+      svc.createStudent(ev.id, { nama: 'Siswa Tujuh', kelas: '7A', jk: 'L', nisn: '7001' });
+      svc.createStudent(ev.id, {
+        nama: 'Abdullah Yasser Al-Qahtani',
+        kelas: '9A',
+        jk: 'L',
+        nisn: '0115429114',
+        nipd: '232407137',
+        nomor_peserta: '02-13-0207-001-8',
+      });
+      svc.createStudent(ev.id, {
+        nama: 'Siti Rahmawati',
+        kelas: '9B',
+        jk: 'P',
+        nisn: '0115429115',
+        nipd: '232407138',
+      });
+
+      // Customize practical subjects including subjects not in theoretical ASAJ
+      const savedCfg = svc.savePraktikConfig({
+        tahunAjaran: '2025 - 2026',
+        lokasiPengesahan: 'Bogor',
+        tanggalPengesahan: '2026-04-13',
+        subjects: ['PKKa', 'Ilmu Pengetahuan Alam', 'PJOK', 'BTA', 'SBKP'],
+      });
+      expect(savedCfg.subjects).toEqual(['PKKa', 'Ilmu Pengetahuan Alam', 'PJOK', 'BTA', 'SBKP']);
+
+      const state = svc.getPraktikState();
+      expect(state.eventSources).toHaveLength(1);
+      expect(state.eventSources[0].grade9Count).toBe(2);
+      expect(state.eventSources[0].classes).toEqual(['9A', '9B']);
+
+      // Generate A6 PDF from DB Grade 9 students (2 students -> 1 A4 page containing up to 4 A6 cards)
+      const dbPdfBytes = await svc.generateKartuPraktikPdfForModule({
+        sourceType: 'event',
+        eventId: ev.id,
+      });
+      expect(Buffer.from(dbPdfBytes.slice(0, 5)).toString('ascii')).toBe('%PDF-');
+      const dbPdfDoc = await PDFDocument.load(dbPdfBytes);
+      expect(dbPdfDoc.getPageCount()).toBe(1);
+
+      // Standalone Grade 9 import (non-Grade 9 rows filtered out on commit) + generate numbers + 5 students -> 2 pages
+      const importedRows = Array.from({ length: 5 }, (_, idx) => ({
+        rowNumber: idx + 2,
+        nomor_urut_excel: idx + 1,
+        nisn: `011542990${idx}`,
+        nipd: `2324090${idx}`,
+        nama: `Peserta Praktik ${idx + 1}`,
+        jk: (idx % 2 === 0 ? 'L' : 'P') as 'L' | 'P',
+        kelas: idx < 3 ? '9A' : '9B',
+        tingkat: 9 as const,
+        nomor_peserta: null,
+        tempat_lahir: '',
+        tanggal_lahir: '',
+        errors: [],
+        isValid: true,
+      }));
+      const impRes = svc.commitPraktikExcelImport(importedRows, true);
+      expect(impRes.importedCount).toBe(5);
+
+      const numRes = svc.generatePraktikNumbers({
+        kodeProvinsi: '02',
+        kodeKabupaten: '13',
+        kodeSekolah: '0207',
+      });
+      expect(numRes.count).toBe(5);
+
+      const impPdfBytes = await svc.generateKartuPraktikPdfForModule({
+        sourceType: 'imported',
+      });
+      const impPdfDoc = await PDFDocument.load(impPdfBytes);
+      expect(impPdfDoc.getPageCount()).toBe(2); // 5 A6 cards across 2 A4 sheets
+
+      // Filter by single class (9B has 2 students -> 1 A4 page)
+      const classPdfBytes = await svc.generateKartuPraktikPdfForModule({
+        sourceType: 'imported',
+        kelasFilter: '9B',
+      });
+      const classPdfDoc = await PDFDocument.load(classPdfBytes);
+      expect(classPdfDoc.getPageCount()).toBe(1);
+    } finally {
+      examDb.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('includes 3-sheet Archive Excel (Data Peserta, Skenario Detail L+P, Skenario Ringkas) in Unduh Semua ZIP', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'simpu-arsip-xlsx-'));
+    const examDb = new ExamDatabase(tmpDir);
+    try {
+      const svc = new ExamService(examDb);
+      const ev = svc.createEvent({
+        nama: 'ASAS Ganjil 2026',
+        jenis: 'ASAS',
+        tahun_ajaran: '2026/2027',
+        semester: 'Ganjil',
+        tanggal_mulai: '2026-12-07',
+        tanggal_selesai: '2026-12-12',
+      });
+
+      svc.createStudent(ev.id, { nama: 'Siswa 7A-1', kelas: '7A', jk: 'L', nisn: '0071', nipd: '2601' });
+      svc.createStudent(ev.id, { nama: 'Siswa 7A-2', kelas: '7A', jk: 'L', nisn: '0072', nipd: '2602' });
+      svc.createStudent(ev.id, { nama: 'Siswa 8A-1', kelas: '8A', jk: 'L', nisn: '0081', nipd: '2501' });
+      svc.createStudent(ev.id, { nama: 'Siswa 8A-2', kelas: '8A', jk: 'L', nisn: '0082', nipd: '2502' });
+      svc.createStudent(ev.id, { nama: 'Siswa 9A-1', kelas: '9A', jk: 'L', nisn: '0091', nipd: '2401' });
+      svc.createStudent(ev.id, { nama: 'Siswa 9A-2', kelas: '9A', jk: 'L', nisn: '0092', nipd: '2402' });
+
+      svc.generateNumbers(ev.id);
+      svc.batchCreateRooms(ev.id, 3, 10);
+      const dist = svc.executeDistribution(ev.id, 101, false);
+      expect(dist.success).toBe(true);
+
+      const zipBytes = await svc.generateAllDocumentsZipForEvent(ev.id);
+      const zip = new AdmZip(Buffer.from(zipBytes));
+      const excelEntry = zip.getEntry('00_Arsip_Data_dan_Skenario_ASAS.xlsx');
+      expect(excelEntry).not.toBeNull();
+
+      const wb = XLSX.read(excelEntry!.getData(), { type: 'buffer' });
+      expect(wb.SheetNames).toEqual(['Data Peserta', 'Skenario Detail L+P', 'Skenario Ringkas']);
+
+      const dataSheet = wb.Sheets['Data Peserta'];
+      const rows = XLSX.utils.sheet_to_json<unknown[]>(dataSheet, { header: 1 });
+      expect(rows[0]).toEqual(['No.', 'Nomor Peserta', 'NIPD', 'NISN', 'Nama Lengkap', 'JK', 'Rombel', 'Ruang']);
+      expect(rows.length).toBe(7); // header + 6 students
+      expect(rows[1][0]).toBe(1);
+      expect(rows[1][7]).toMatch(/^Ruang \d{2}$/);
+    } finally {
+      examDb.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('supports Master Siswa annual import once, auto-filters Grade 9 for ASAJ, isolates snapshots across mid-year mutations, and feeds Praktik module', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'simpu-master-sync-'));
+    const examDb = new ExamDatabase(tmpDir);
+    try {
+      const svc = new ExamService(examDb);
+
+      // Import once in Master Siswa (Grades 7, 8, 9)
+      const s7 = svc.createMasterStudent({ nama: 'Siswa Tujuh', kelas: '7H', jk: 'L', nisn: '7701', nipd: '26701', is_khusus: true });
+      const s8 = svc.createMasterStudent({ nama: 'Siswa Delapan', kelas: '8A', jk: 'P', nisn: '8801', nipd: '25801' });
+      const s9a = svc.createMasterStudent({ nama: 'Siswa Sembilan A', kelas: '9A', jk: 'L', nisn: '9901', nipd: '24901' });
+
+      // Event 1: ASAS Ganjil -> sync all grades + Santri flag
+      const asasEv = svc.createEvent({
+        nama: 'ASAS Ganjil',
+        jenis: 'ASAS',
+        tahun_ajaran: '2026/2027',
+        semester: 'Ganjil',
+        tanggal_mulai: '2026-12-07',
+        tanggal_selesai: '2026-12-12',
+      });
+      const syncAsas = svc.syncEventStudentsFromMaster(asasEv.id);
+      expect(syncAsas).toEqual({ addedCount: 3, updatedCount: 0, removedCount: 0, totalCount: 3 });
+      expect(svc.listClassesWithStats(asasEv.id).find((c) => c.kelas === '7H')?.isKhusus).toBe(true);
+      svc.generateNumbers(asasEv.id);
+
+      // Event 2: ASAJ -> sync automatically filters Grade 9 only
+      const asajEv = svc.createEvent({
+        nama: 'ASAJ Genap',
+        jenis: 'ASAJ',
+        tahun_ajaran: '2026/2027',
+        semester: 'Genap',
+        tanggal_mulai: '2027-04-20',
+        tanggal_selesai: '2027-04-24',
+      });
+      const syncAsaj1 = svc.syncEventStudentsFromMaster(asajEv.id);
+      expect(syncAsaj1).toEqual({ addedCount: 1, updatedCount: 0, removedCount: 0, totalCount: 1 });
+      expect(svc.listStudents(asajEv.id).map((s) => s.nisn)).toEqual(['9901']);
+
+      // Generate ASAJ participant number for s9a
+      svc.generateNumbers(asajEv.id, { kodeProvinsi: '02', kodeKabupaten: '13', kodeSekolah: '0207' });
+      const origNumber = svc.listStudents(asajEv.id)[0].nomor_peserta;
+      expect(origNumber).toBeTruthy();
+
+      // Mid-year mutation on Master Siswa: 8801 (s8) moves out, new Grade 9 student (9902) moves in
+      svc.deleteMasterStudents([s8.id]);
+      svc.createMasterStudent({ nama: 'Siswa Sembilan Baru', kelas: '9B', jk: 'P', nisn: '9902', nipd: '24902' });
+
+      // Existing ASAS Ganjil snapshot stays completely untouched!
+      expect(svc.listStudents(asasEv.id).length).toBe(3);
+      expect(svc.listStudents(asasEv.id).some((s) => s.nisn === '8801')).toBe(true);
+
+      // Sync mutations into ASAJ: adds 9902, preserves 9901's existing nomor_peserta!
+      const syncAsaj2 = svc.syncEventStudentsFromMaster(asajEv.id);
+      expect(syncAsaj2).toEqual({ addedCount: 1, updatedCount: 1, removedCount: 0, totalCount: 2 });
+      const asajAfter = svc.listStudents(asajEv.id);
+      expect(asajAfter.find((s) => s.nisn === '9901')?.nomor_peserta).toBe(origNumber);
+      expect(asajAfter.some((s) => s.nisn === '9902')).toBe(true);
+
+      // Event 3: ASAT Genap gets updated Master (7701 + 9901 + 9902 = 3 students, without deleted 8801)
+      const asatEv = svc.createEvent({
+        nama: 'ASAT Genap',
+        jenis: 'ASAT',
+        tahun_ajaran: '2026/2027',
+        semester: 'Genap',
+        tanggal_mulai: '2027-06-07',
+        tanggal_selesai: '2027-06-11',
+      });
+      const syncAsat = svc.syncEventStudentsFromMaster(asatEv.id);
+      expect(syncAsat).toEqual({ addedCount: 3, updatedCount: 0, removedCount: 0, totalCount: 3 });
+
+      // Verify Praktik card PDF directly from Master Siswa (Kelas 9: 2 students)
+      const praktikState = svc.getPraktikState();
+      expect(praktikState.masterGrade9Count).toBe(2);
+      expect(praktikState.masterGrade9Classes).toEqual(['9A', '9B']);
+      const praktikPdf = await svc.generateKartuPraktikPdfForModule({ sourceType: 'master' });
+      expect(Buffer.from(praktikPdf.slice(0, 5)).toString('ascii')).toBe('%PDF-');
+      void s7;
+      void s9a;
+    } finally {
+      examDb.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
 
 

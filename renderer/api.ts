@@ -8,6 +8,11 @@ import type {
   ExcelImportRow,
   ExcelPreviewResult,
   HariUjian,
+  MasterClassStats,
+  MasterStudent,
+  MasterSyncResult,
+  PraktikConfig,
+  PraktikDataState,
   Room,
   RoomClassMappingInput,
   RoomSeatingPlan,
@@ -329,6 +334,138 @@ export const api = {
     }
     const blob = await httpBlob(`/api/events/${eventId}/excel/skenario`);
     triggerBrowserDownload(blob, `Skenario_Pembagian_Ruang_${eventId}.xlsx`);
+  },
+  async exportArchiveExcel(eventId: number, eventJenis?: EventJenis): Promise<void> {
+    if (isElectron()) {
+      await window.electronAPI!.invoke('excel:exportArsip', eventId);
+      return;
+    }
+    const blob = await httpBlob(`/api/events/${eventId}/excel/arsip`);
+    triggerBrowserDownload(blob, `Arsip_Data_dan_Skenario_${eventJenis ?? 'Ujian'}.xlsx`);
+  },
+  syncStudentsFromMaster(eventId: number): Promise<MasterSyncResult> {
+    return isElectron()
+      ? window.electronAPI!.invoke('students:syncMaster', eventId)
+      : httpJson(`/api/events/${eventId}/students/sync-master`, { method: 'POST' });
+  },
+
+  // Master Siswa Tahunan
+  listMasterStudents(): Promise<MasterStudent[]> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:list')
+      : httpJson('/api/master/students');
+  },
+  listMasterClasses(): Promise<MasterClassStats[]> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:classes')
+      : httpJson('/api/master/classes');
+  },
+  toggleMasterClassKhusus(kelas: string, isKhusus: boolean): Promise<{ ok?: boolean } | boolean> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:toggleKhusus', kelas, isKhusus)
+      : httpJson('/api/master/classes/toggle', {
+          method: 'POST',
+          body: JSON.stringify({ kelas, isKhusus }),
+        });
+  },
+  createMasterStudent(input: {
+    nama: string;
+    kelas: string;
+    jk: string;
+    nisn?: string;
+    nipd?: string;
+    tempat_lahir?: string;
+    tanggal_lahir?: string;
+    is_khusus?: boolean;
+  }): Promise<MasterStudent> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:create', input)
+      : httpJson('/api/master/students', {
+          method: 'POST',
+          body: JSON.stringify(input),
+        });
+  },
+  updateMasterStudent(
+    id: number,
+    input: {
+      nama: string;
+      kelas: string;
+      jk: string;
+      nisn?: string;
+      nipd?: string;
+      tempat_lahir?: string;
+      tanggal_lahir?: string;
+    }
+  ): Promise<MasterStudent> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:update', id, input)
+      : httpJson(`/api/master/students/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(input),
+        });
+  },
+  deleteMasterStudents(ids: number[]): Promise<{ deletedCount: number }> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:deleteMany', ids)
+      : httpJson('/api/master/students/delete-many', {
+          method: 'POST',
+          body: JSON.stringify({ ids }),
+        });
+  },
+  clearMasterStudents(): Promise<void> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:clear')
+      : httpJson('/api/master/students', { method: 'DELETE' });
+  },
+  getMasterStudentPhotos(): Promise<Record<number, string>> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:photos')
+      : httpJson('/api/master/students/photos');
+  },
+  uploadMasterStudentPhoto(studentId: number, filename: string, base64Data: string): Promise<MasterStudent> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:uploadPhoto', studentId, filename, base64Data)
+      : httpJson(`/api/master/students/${studentId}/photo`, {
+          method: 'POST',
+          body: JSON.stringify({ filename, base64Data }),
+        });
+  },
+  deleteMasterStudentPhoto(studentId: number): Promise<MasterStudent> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:deletePhoto', studentId)
+      : httpJson(`/api/master/students/${studentId}/photo`, { method: 'DELETE' });
+  },
+  uploadMasterStudentPhotosZip(zipBase64: string): Promise<StudentPhotoZipResult> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:uploadPhotoZip', zipBase64)
+      : httpJson('/api/master/students/photos/zip', {
+          method: 'POST',
+          body: JSON.stringify({ zipBase64 }),
+        });
+  },
+  previewMasterExcel(base64Bytes: string, replaceExisting: boolean): Promise<ExcelPreviewResult> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:excelPreview', base64Bytes, replaceExisting)
+      : httpJson('/api/master/excel/preview', {
+          method: 'POST',
+          body: JSON.stringify({ base64Bytes, replaceExisting }),
+        });
+  },
+  commitMasterExcel(rows: ExcelImportRow[], replaceExisting: boolean): Promise<{ importedCount: number }> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:excelCommit', rows, replaceExisting)
+      : httpJson('/api/master/excel/commit', {
+          method: 'POST',
+          body: JSON.stringify({ rows, replaceExisting }),
+        });
+  },
+  pullMasterFromEvent(eventId: number, replaceExisting = true): Promise<{ importedCount: number }> {
+    return isElectron()
+      ? window.electronAPI!.invoke('master:pullFromEvent', eventId, replaceExisting)
+      : httpJson(`/api/master/pull-from-event/${eventId}`, {
+          method: 'POST',
+          body: JSON.stringify({ replaceExisting }),
+        });
   },
 
   // Numbering
@@ -715,5 +852,78 @@ export const api = {
       body: JSON.stringify(colorOpts ?? {}),
     });
     triggerBrowserDownload(blob, `Semua_Dokumen_${eventJenis}.zip`);
+  },
+
+  // Kartu Ujian Praktik (Kelas 9 standalone)
+  getPraktikState(): Promise<PraktikDataState> {
+    return isElectron()
+      ? window.electronAPI!.invoke('praktik:getState')
+      : httpJson('/api/praktik/state');
+  },
+  savePraktikConfig(input: Partial<PraktikConfig>): Promise<PraktikConfig> {
+    return isElectron()
+      ? window.electronAPI!.invoke('praktik:saveConfig', input)
+      : httpJson('/api/praktik/config', {
+          method: 'PUT',
+          body: JSON.stringify(input),
+        });
+  },
+  async downloadPraktikTemplate(): Promise<void> {
+    if (isElectron()) {
+      await window.electronAPI!.invoke('praktik:excelTemplate');
+      return;
+    }
+    const blob = await httpBlob('/api/praktik/excel/template');
+    triggerBrowserDownload(blob, 'Template_Peserta_Kelas9_Praktik.xlsx');
+  },
+  previewPraktikExcel(base64Bytes: string, replaceExisting = true): Promise<ExcelPreviewResult> {
+    return isElectron()
+      ? window.electronAPI!.invoke('praktik:excelPreview', base64Bytes, replaceExisting)
+      : httpJson('/api/praktik/excel/preview', {
+          method: 'POST',
+          body: JSON.stringify({ base64Bytes, replaceExisting }),
+        });
+  },
+  commitPraktikExcel(
+    rows: ExcelImportRow[],
+    replaceExisting = true
+  ): Promise<{ importedCount: number }> {
+    return isElectron()
+      ? window.electronAPI!.invoke('praktik:excelCommit', rows, replaceExisting)
+      : httpJson('/api/praktik/excel/commit', {
+          method: 'POST',
+          body: JSON.stringify({ rows, replaceExisting }),
+        });
+  },
+  clearPraktikStudents(): Promise<void> {
+    return isElectron()
+      ? window.electronAPI!.invoke('praktik:clearStudents')
+      : httpJson('/api/praktik/students', { method: 'DELETE' });
+  },
+  generatePraktikNumbers(config?: {
+    kodeProvinsi?: string;
+    kodeKabupaten?: string;
+    kodeSekolah?: string;
+  }): Promise<{ count: number }> {
+    return isElectron()
+      ? window.electronAPI!.invoke('praktik:generateNumbers', config)
+      : httpJson('/api/praktik/numbers', {
+          method: 'POST',
+          body: JSON.stringify(config ?? {}),
+        });
+  },
+  async fetchPraktikPdfBlob(options: {
+    sourceType: 'event' | 'imported' | 'master';
+    eventId?: number;
+    kelasFilter?: string;
+  }): Promise<Blob> {
+    if (isElectron()) {
+      const base64 = await window.electronAPI!.invoke('pdf:kartuPraktik', options);
+      return base64ToPdfBlob(base64);
+    }
+    return httpBlob('/api/pdf/kartu-praktik', {
+      method: 'POST',
+      body: JSON.stringify(options),
+    });
   },
 };

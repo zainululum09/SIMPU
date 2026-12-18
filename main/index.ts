@@ -29,6 +29,7 @@ async function bootstrapElectron(): Promise<void> {
   seedInitialDataIfEmpty(examDb);
 
   const service = new ExamService(examDb);
+  service.backfillMasterFromLatestEventIfNeeded();
   registerIpcHandlers(service);
 
   mainWindow = new BrowserWindow({

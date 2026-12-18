@@ -17,6 +17,7 @@ async function startServer() {
   seedInitialDataIfEmpty(examDb);
 
   const service = new ExamService(examDb);
+  service.backfillMasterFromLatestEventIfNeeded();
 
   // Meta / Info
   app.get('/api/meta', (_req, res) => {
@@ -223,6 +224,120 @@ async function startServer() {
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', `attachment; filename="Skenario_Pembagian_Ruang_${req.params.id}.xlsx"`);
     res.send(Buffer.from(bytes));
+  });
+  app.get('/api/events/:id/excel/arsip', (req, res) => {
+    try {
+      const eventId = Number(req.params.id);
+      const ev = service.getEventById(eventId);
+      const safeKind = ev?.jenis ?? 'Ujian';
+      const bytes = service.exportArchiveWorkbookExcel(eventId);
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="Arsip_Data_dan_Skenario_${safeKind}.xlsx"`);
+      res.send(Buffer.from(bytes));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/events/:id/students/sync-master', (req, res) => {
+    try {
+      res.json(service.syncEventStudentsFromMaster(Number(req.params.id)));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+
+  // Master Siswa Tahunan
+  app.get('/api/master/students', (_req, res) => {
+    res.json(service.listMasterStudents());
+  });
+  app.get('/api/master/classes', (_req, res) => {
+    res.json(service.listMasterClassesWithStats());
+  });
+  app.post('/api/master/classes/toggle', (req, res) => {
+    try {
+      const { kelas, isKhusus } = req.body ?? {};
+      service.toggleMasterClassKhusus(String(kelas ?? ''), Boolean(isKhusus));
+      res.json({ ok: true });
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/master/students', (req, res) => {
+    try {
+      res.json(service.createMasterStudent(req.body ?? {}));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.put('/api/master/students/:id', (req, res) => {
+    try {
+      res.json(service.updateMasterStudent(Number(req.params.id), req.body ?? {}));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/master/students/delete-many', (req, res) => {
+    try {
+      const ids = Array.isArray(req.body?.ids) ? req.body.ids : [];
+      res.json(service.deleteMasterStudents(ids));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.delete('/api/master/students', (_req, res) => {
+    service.clearMasterStudents();
+    res.json({ ok: true });
+  });
+  app.get('/api/master/students/photos', (_req, res) => {
+    res.json(service.getMasterStudentPhotosMap());
+  });
+  app.post('/api/master/students/:id/photo', (req, res) => {
+    try {
+      const { filename, base64Data } = req.body ?? {};
+      res.json(service.saveMasterStudentPhoto(Number(req.params.id), filename || 'foto.jpg', base64Data));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.delete('/api/master/students/:id/photo', (req, res) => {
+    try {
+      res.json(service.deleteMasterStudentPhoto(Number(req.params.id)));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/master/students/photos/zip', (req, res) => {
+    try {
+      const { zipBase64 } = req.body ?? {};
+      res.json(service.importMasterStudentPhotosZip(zipBase64));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/master/excel/preview', (req, res) => {
+    try {
+      const { base64Bytes, replaceExisting } = req.body ?? {};
+      const buf = new Uint8Array(Buffer.from(base64Bytes, 'base64'));
+      res.json(service.previewMasterExcel(buf, Boolean(replaceExisting)));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/master/excel/commit', (req, res) => {
+    try {
+      const { rows, replaceExisting } = req.body ?? {};
+      res.json(service.commitMasterExcelImport(rows, Boolean(replaceExisting)));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/master/pull-from-event/:eventId', (req, res) => {
+    try {
+      const replaceExisting = req.body?.replaceExisting !== false;
+      res.json(service.pullMasterFromEvent(Number(req.params.eventId), replaceExisting));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
   });
 
   // Numbering
@@ -569,6 +684,72 @@ async function startServer() {
     const bytes = await service.generatePanduanPdf();
     res.setHeader('Content-Type', 'application/pdf');
     res.send(Buffer.from(bytes));
+  });
+
+  // Kartu Ujian Praktik (Kelas 9 standalone)
+  app.get('/api/praktik/state', (_req, res) => {
+    res.json(service.getPraktikState());
+  });
+  app.put('/api/praktik/config', (req, res) => {
+    try {
+      res.json(service.savePraktikConfig(req.body ?? {}));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.get('/api/praktik/excel/template', (_req, res) => {
+    const bytes = service.getTemplateExcel('ASAJ');
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="Template_Peserta_Kelas9_Praktik.xlsx"'
+    );
+    res.send(Buffer.from(bytes));
+  });
+  app.post('/api/praktik/excel/preview', (req, res) => {
+    try {
+      const { base64Bytes, replaceExisting } = req.body;
+      const buf = new Uint8Array(Buffer.from(base64Bytes, 'base64'));
+      res.json(service.previewPraktikExcel(buf, replaceExisting !== false));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/praktik/excel/commit', (req, res) => {
+    try {
+      const { rows, replaceExisting } = req.body;
+      res.json(service.commitPraktikExcelImport(rows, replaceExisting !== false));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.delete('/api/praktik/students', (_req, res) => {
+    service.clearPraktikStudents();
+    res.json({ ok: true });
+  });
+  app.post('/api/praktik/numbers', (req, res) => {
+    try {
+      res.json(service.generatePraktikNumbers(req.body ?? {}));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/pdf/kartu-praktik', async (req, res) => {
+    try {
+      const rawSource = req.body?.sourceType;
+      const sourceType = rawSource === 'imported' ? 'imported' : rawSource === 'master' ? 'master' : 'event';
+      const eventId = req.body?.eventId ? Number(req.body.eventId) : undefined;
+      const kelasFilter = typeof req.body?.kelasFilter === 'string' ? req.body.kelasFilter : undefined;
+      const bytes = await service.generateKartuPraktikPdfForModule({
+        sourceType,
+        eventId,
+        kelasFilter,
+      });
+      res.setHeader('Content-Type', 'application/pdf');
+      res.send(Buffer.from(bytes));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
   });
 
   // Vite or static serving

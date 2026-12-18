@@ -163,6 +163,10 @@ export function seedInitialDataIfEmpty(examDb: ExamDatabase): void {
       INSERT INTO students (event_id, nomor_urut_excel, nisn, nipd, nama, jk, kelas, nomor_peserta, tingkat)
       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)
     `);
+    const insertMasterStudent = examDb.db.prepare(`
+      INSERT INTO master_students (nomor_urut_excel, nisn, nipd, nama, jk, kelas, tingkat, is_khusus)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
     const insertClassSetting = examDb.db.prepare(`
       INSERT INTO class_settings (event_id, kelas, is_khusus) VALUES (?, ?, ?)
     `);
@@ -170,12 +174,15 @@ export function seedInitialDataIfEmpty(examDb: ExamDatabase): void {
     let seq = 1;
     for (const cfg of classConfigs) {
       insertClassSetting.run(eventId, cfg.kelas, cfg.isKhusus ? 1 : 0);
+      const isKhususInt = cfg.isKhusus ? 1 : 0;
       for (let i = 0; i < cfg.countL; i++) {
         const fn = FIRST_NAMES_L[(seq + i) % FIRST_NAMES_L.length];
         const ln = LAST_NAMES[(seq * 3 + i) % LAST_NAMES.length];
         const nisn = `00${cfg.tingkat}${String(100000 + seq).slice(-7)}`;
         const nipd = `${26 - (9 - cfg.tingkat)}${String(seq).padStart(4, '0')}`;
-        insertStudent.run(eventId, seq, nisn, nipd, `${fn} ${ln} ${cfg.kelas}`, 'L', cfg.kelas, cfg.tingkat);
+        const fullName = `${fn} ${ln} ${cfg.kelas}`;
+        insertStudent.run(eventId, seq, nisn, nipd, fullName, 'L', cfg.kelas, cfg.tingkat);
+        insertMasterStudent.run(seq, nisn, nipd, fullName, 'L', cfg.kelas, cfg.tingkat, isKhususInt);
         seq++;
       }
       for (let i = 0; i < cfg.countP; i++) {
@@ -183,7 +190,9 @@ export function seedInitialDataIfEmpty(examDb: ExamDatabase): void {
         const ln = LAST_NAMES[(seq * 5 + i) % LAST_NAMES.length];
         const nisn = `00${cfg.tingkat}${String(100000 + seq).slice(-7)}`;
         const nipd = `${26 - (9 - cfg.tingkat)}${String(seq).padStart(4, '0')}`;
-        insertStudent.run(eventId, seq, nisn, nipd, `${fn} ${ln} ${cfg.kelas}`, 'P', cfg.kelas, cfg.tingkat);
+        const fullName = `${fn} ${ln} ${cfg.kelas}`;
+        insertStudent.run(eventId, seq, nisn, nipd, fullName, 'P', cfg.kelas, cfg.tingkat);
+        insertMasterStudent.run(seq, nisn, nipd, fullName, 'P', cfg.kelas, cfg.tingkat, isKhususInt);
         seq++;
       }
     }

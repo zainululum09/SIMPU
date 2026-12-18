@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { runDistribution } from '../shared/distribution';
 import {
+  exportArchiveWorkbookToExcel,
   exportEventDataToExcel,
   exportSkenarioMatrixToExcel,
   generateExcelTemplateBuffer,
@@ -17,6 +18,7 @@ import {
   generateDaftarPesertaPdf,
   generateDenahRuanganPdf,
   generateKartuPesertaPdf,
+  generateKartuPraktikPdf,
   generateLabelLjkPdf,
   generateLabelSoalPdf,
   generateLjkPdf,
@@ -43,6 +45,13 @@ import {
   ExcelImportRow,
   ExcelPreviewResult,
   HariUjian,
+  MasterClassStats,
+  MasterStudent,
+  MasterSyncResult,
+  PraktikConfig,
+  PraktikDataState,
+  PraktikEventSourceInfo,
+  PraktikImportedStudent,
   Room,
   RoomAssignment,
   RoomClassBreakdown,
@@ -595,21 +604,14 @@ export class ExamService {
   public clearEventStudents(eventId: number): void {
     this.db.transaction(() => {
       const existing = this.listStudents(eventId);
-      for (const s of existing) {
-        if (s.foto_path) {
-          const full = path.join(this.examDb.photosDir, path.basename(s.foto_path));
-          if (fs.existsSync(full)) {
-            try {
-              fs.unlinkSync(full);
-            } catch {
-              // ignore cleanup errors
-            }
-          }
-        }
-      }
       this.db.prepare('DELETE FROM room_assignments WHERE event_id = ?').run(eventId);
       this.db.prepare('DELETE FROM class_settings WHERE event_id = ?').run(eventId);
       this.db.prepare('DELETE FROM students WHERE event_id = ?').run(eventId);
+      for (const s of existing) {
+        if (s.foto_path) {
+          this.removeStudentPhotoFile(s.foto_path);
+        }
+      }
       this.examDb.logActivity(eventId, 'HAPUS_PESERTA', 'Menghapus seluruh daftar peserta event');
     })();
   }
@@ -811,10 +813,6 @@ export class ExamService {
           .prepare(`SELECT id, foto_path FROM students WHERE event_id = ? AND id IN (${placeholders})`)
           .all(eventId, ...chunk) as Array<{ id: number; foto_path: string }>;
 
-        for (const t of targets) {
-          this.removeStudentPhotoFile(t.foto_path);
-        }
-
         this.db
           .prepare(`DELETE FROM room_assignments WHERE event_id = ? AND student_id IN (${placeholders})`)
           .run(eventId, ...chunk);
@@ -822,6 +820,10 @@ export class ExamService {
           .prepare(`DELETE FROM students WHERE event_id = ? AND id IN (${placeholders})`)
           .run(eventId, ...chunk);
         totalDeleted += info.changes;
+
+        for (const t of targets) {
+          this.removeStudentPhotoFile(t.foto_path);
+        }
       }
 
       this.syncClassSettings(eventId);
@@ -849,7 +851,16 @@ export class ExamService {
 
   private removeStudentPhotoFile(fotoPath?: string): void {
     if (!fotoPath) return;
-    const full = path.join(this.examDb.photosDir, path.basename(fotoPath));
+    const base = path.basename(fotoPath);
+    const usedInStudents = (
+      this.db.prepare('SELECT COUNT(*) as c FROM students WHERE foto_path = ?').get(base) as { c: number }
+    ).c;
+    const usedInMaster = (
+      this.db.prepare('SELECT COUNT(*) as c FROM master_students WHERE foto_path = ?').get(base) as { c: number }
+    ).c;
+    if (usedInStudents > 0 || usedInMaster > 0) return;
+
+    const full = path.join(this.examDb.photosDir, base);
     if (fs.existsSync(full)) {
       try {
         fs.unlinkSync(full);
@@ -2666,6 +2677,36 @@ export class ExamService {
     return bytes;
   }
 
+  public exportArchiveWorkbookExcel(eventId: number): Uint8Array {
+    const ev = this.getEventById(eventId);
+    if (!ev) throw new Error('Event tidak ditemukan.');
+    const students = this.listStudents(eventId);
+    const rooms = this.listRooms(eventId);
+    const assignments = this.db
+      .prepare('SELECT student_id, room_id, meja_no, kursi_no FROM room_assignments WHERE event_id = ?')
+      .all(eventId) as Array<{
+      student_id: number;
+      room_id: number;
+      meja_no: number | null;
+      kursi_no: number | null;
+    }>;
+    const matrix = this.getSkenarioMatrix(eventId);
+    const skenarioTitle = `SKENARIO PEMBAGIAN RUANG ${ev.jenis} ${ev.semester.toUpperCase()} T.P ${ev.tahun_ajaran}`;
+    this.examDb.logActivity(
+      eventId,
+      'EXPORT_ARSIP_EXCEL',
+      'Mengekspor Excel Arsip (Data Peserta + Skenario Detail L+P + Skenario Ringkas)'
+    );
+    return exportArchiveWorkbookToExcel({
+      eventName: ev.nama,
+      skenarioTitle,
+      students,
+      rooms,
+      assignments,
+      matrix,
+    });
+  }
+
   public async generateAllDocumentsZipForEvent(
     eventId: number,
     colorOpts?: { bgHeader?: string; bgAccent?: string }
@@ -2681,32 +2722,35 @@ export class ExamService {
 
     const zip = new AdmZip();
     let addedCount = 0;
-    const addPdf = (entryName: string, bytes: Uint8Array) => {
+    const addFile = (entryName: string, bytes: Uint8Array) => {
       zip.addFile(entryName, Buffer.from(bytes));
       addedCount++;
     };
 
     if (students.length > 0) {
+      const arsipExcelBytes = this.exportArchiveWorkbookExcel(eventId);
+      addFile(`00_Arsip_Data_dan_Skenario_${ev.jenis}.xlsx`, arsipExcelBytes);
+
       const kartuBytes = await this.generateKartuPdf(eventId, { mode: 'all' });
-      addPdf(`01_Kartu_Peserta_${ev.jenis}.pdf`, kartuBytes);
+      addFile(`01_Kartu_Peserta_${ev.jenis}.pdf`, kartuBytes);
     }
 
     if (rosters.length > 0 && schedules.length > 0) {
       const soalBytes = await this.generateLabelSoalPdfForEvent(eventId, undefined, colorOpts);
-      addPdf(`02_Label_Amplop_Soal_${ev.jenis}.pdf`, soalBytes);
+      addFile(`02_Label_Amplop_Soal_${ev.jenis}.pdf`, soalBytes);
     }
 
     if (rosters.length > 0) {
       const ljkBytes = await this.generateLabelLjkPdfForEvent(eventId, undefined, colorOpts);
-      addPdf(`03_Label_Amplop_LJK_${ev.jenis}.pdf`, ljkBytes);
+      addFile(`03_Label_Amplop_LJK_${ev.jenis}.pdf`, ljkBytes);
 
       const pesertaBytes = await this.generateDaftarPesertaPdfForEvent(eventId);
-      addPdf(`04_Daftar_Peserta_Ruangan_${ev.jenis}.pdf`, pesertaBytes);
+      addFile(`04_Daftar_Peserta_Ruangan_${ev.jenis}.pdf`, pesertaBytes);
 
       const hadirKosongBytes = await this.generateDaftarHadirPdfForEvent(eventId, '', '', undefined, {
         mode: 'kosong',
       });
-      addPdf(`05_Daftar_Hadir/Daftar_Hadir_Kosong_Manual_${ev.jenis}.pdf`, hadirKosongBytes);
+      addFile(`05_Daftar_Hadir/Daftar_Hadir_Kosong_Manual_${ev.jenis}.pdf`, hadirKosongBytes);
 
       const jamSessions = this.buildDaftarHadirJamSessions(eventId);
       const school = this.getSchoolSettings();
@@ -2722,7 +2766,7 @@ export class ExamService {
           sessions: [sess],
           assets,
         });
-        addPdf(
+        addFile(
           `05_Daftar_Hadir/Daftar_Hadir_${String(i + 1).padStart(2, '0')}_${safeHari}_${safeTgl}_Jam_${jamNum}.pdf`,
           hadirJamBytes
         );
@@ -2731,25 +2775,25 @@ export class ExamService {
 
     if (plans.length > 0) {
       const mejaBytes = await this.generateNomorMejaPdfForEvent(eventId);
-      addPdf(`06_Nomor_Meja_${ev.jenis}.pdf`, mejaBytes);
+      addFile(`06_Nomor_Meja_${ev.jenis}.pdf`, mejaBytes);
 
       const denahBytes = await this.generateDenahPdfForEvent(eventId);
-      addPdf(`07_Denah_Tempat_Duduk_${ev.jenis}.pdf`, denahBytes);
+      addFile(`07_Denah_Tempat_Duduk_${ev.jenis}.pdf`, denahBytes);
     }
 
     if (distribution) {
       const skenDetailBytes = await this.generateSkenarioPdfForEvent(eventId, 'detail-lp');
-      addPdf(`08_Skenario_Detail_LP_${ev.jenis}.pdf`, skenDetailBytes);
+      addFile(`08_Skenario_Detail_LP_${ev.jenis}.pdf`, skenDetailBytes);
 
       const skenRingkasBytes = await this.generateSkenarioPdfForEvent(eventId, 'ringkas');
-      addPdf(`09_Skenario_Ringkas_${ev.jenis}.pdf`, skenRingkasBytes);
+      addFile(`09_Skenario_Ringkas_${ev.jenis}.pdf`, skenRingkasBytes);
     }
 
     const beritaAcaraBytes = await this.generateBeritaAcaraPdfForEvent(eventId);
-    addPdf(`10_Berita_Acara_${ev.jenis}.pdf`, beritaAcaraBytes);
+    addFile(`10_Berita_Acara_${ev.jenis}.pdf`, beritaAcaraBytes);
 
     const ljkExamBytes = await this.generateLjkPdfForEvent(eventId);
-    addPdf(`11_LJK_${ev.jenis}.pdf`, ljkExamBytes);
+    addFile(`11_LJK_${ev.jenis}.pdf`, ljkExamBytes);
 
     if (addedCount === 0) {
       throw new Error('Belum ada data peserta, ruangan, atau jadwal yang siap dicetak.');
@@ -2758,7 +2802,7 @@ export class ExamService {
     this.examDb.logActivity(
       eventId,
       'CETAK_MASSAL_ZIP',
-      `Mengunduh bundel massal seluruh dokumen (${addedCount} file PDF dalam ZIP)`
+      `Mengunduh bundel arsip dokumen (${addedCount} file PDF & Excel dalam ZIP)`
     );
     return new Uint8Array(zip.toBuffer());
   }
@@ -2885,5 +2929,920 @@ export class ExamService {
       'Membuat simulasi skenario 878 peserta, 25 kelas (7H, 7I, 8H, 9H Santri), dan 25 ruangan.'
     );
     return this.getEventById(eventId)!;
+  }
+
+  // ===================== KARTU UJIAN PRAKTIK (KELAS 9) =====================
+
+  public static readonly DEFAULT_PRAKTIK_SUBJECTS: string[] = [
+    'PKKa',
+    'Ilmu Pengetahuan Alam',
+    'Ilmu Pengetahuan Islam',
+    'PJOK',
+    'BTA',
+    'Bahasa Indonesia',
+    'Bahasa Inggris',
+    'Informatika',
+    'SBKP',
+  ];
+
+  private getDefaultPraktikConfig(): PraktikConfig {
+    const school = this.getSchoolSettings();
+    const events = this.listEvents();
+    const asajEvent = events.find((e) => e.jenis === 'ASAJ') ?? events[0];
+    return {
+      tahunAjaran: asajEvent?.tahun_ajaran || '2025 - 2026',
+      lokasiPengesahan: school.lokasi_pengesahan || 'Bogor',
+      tanggalPengesahan: school.tanggal_pengesahan || new Date().toISOString().slice(0, 10),
+      subjects: [...ExamService.DEFAULT_PRAKTIK_SUBJECTS],
+    };
+  }
+
+  public getPraktikConfig(): PraktikConfig {
+    const fallback = this.getDefaultPraktikConfig();
+    const row = this.db
+      .prepare("SELECT value FROM app_meta WHERE key = 'praktik_config'")
+      .get() as { value: string } | undefined;
+    if (!row?.value) return fallback;
+    try {
+      const parsed = JSON.parse(row.value) as Partial<PraktikConfig>;
+      const subjects = Array.isArray(parsed.subjects)
+        ? parsed.subjects.map((s) => String(s ?? '').trim()).filter(Boolean)
+        : fallback.subjects;
+      return {
+        tahunAjaran:
+          typeof parsed.tahunAjaran === 'string' && parsed.tahunAjaran.trim()
+            ? parsed.tahunAjaran.trim()
+            : fallback.tahunAjaran,
+        lokasiPengesahan:
+          typeof parsed.lokasiPengesahan === 'string'
+            ? parsed.lokasiPengesahan.trim()
+            : fallback.lokasiPengesahan,
+        tanggalPengesahan:
+          typeof parsed.tanggalPengesahan === 'string' && parsed.tanggalPengesahan.trim()
+            ? parsed.tanggalPengesahan.trim()
+            : fallback.tanggalPengesahan,
+        subjects,
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  public savePraktikConfig(input: Partial<PraktikConfig>): PraktikConfig {
+    const current = this.getPraktikConfig();
+    const subjects = Array.isArray(input.subjects)
+      ? input.subjects.map((s) => String(s ?? '').trim()).filter(Boolean)
+      : current.subjects;
+
+    const next: PraktikConfig = {
+      tahunAjaran:
+        input.tahunAjaran !== undefined
+          ? String(input.tahunAjaran ?? '').trim() || current.tahunAjaran
+          : current.tahunAjaran,
+      lokasiPengesahan:
+        input.lokasiPengesahan !== undefined
+          ? String(input.lokasiPengesahan ?? '').trim()
+          : current.lokasiPengesahan,
+      tanggalPengesahan:
+        input.tanggalPengesahan !== undefined
+          ? String(input.tanggalPengesahan ?? '').trim()
+          : current.tanggalPengesahan,
+      subjects,
+    };
+
+    this.db
+      .prepare("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('praktik_config', ?)")
+      .run(JSON.stringify(next));
+    this.examDb.logActivity(
+      null,
+      'SIMPAN_PRAKTIK_CONFIG',
+      `Menyimpan pengaturan Kartu Ujian Praktik (${next.subjects.length} mapel)`
+    );
+    return next;
+  }
+
+  public listPraktikImportedStudents(): PraktikImportedStudent[] {
+    const rows = this.db
+      .prepare('SELECT * FROM praktik_students ORDER BY kelas ASC, nama ASC, id ASC')
+      .all() as PraktikImportedStudent[];
+    return rows.sort(
+      (a, b) =>
+        compareKelas(a.kelas, b.kelas) ||
+        a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' }) ||
+        a.id - b.id
+    );
+  }
+
+  public listPraktikEventSources(): PraktikEventSourceInfo[] {
+    const events = this.listEvents();
+    const out: PraktikEventSourceInfo[] = [];
+    for (const ev of events) {
+      const grade9 = this.db
+        .prepare('SELECT kelas FROM students WHERE event_id = ? AND tingkat = 9')
+        .all(ev.id) as Array<{ kelas: string }>;
+      if (grade9.length === 0) continue;
+      const classes = Array.from(new Set(grade9.map((r) => r.kelas))).sort(compareKelas);
+      out.push({
+        eventId: ev.id,
+        nama: ev.nama,
+        jenis: ev.jenis,
+        tahun_ajaran: ev.tahun_ajaran,
+        grade9Count: grade9.length,
+        classes,
+      });
+    }
+    return out;
+  }
+
+  public getPraktikState(): PraktikDataState {
+    const masterGrade9 = this.listMasterStudents().filter((s) => s.tingkat === 9);
+    const masterGrade9Classes = Array.from(new Set(masterGrade9.map((s) => s.kelas))).sort(compareKelas);
+    return {
+      config: this.getPraktikConfig(),
+      eventSources: this.listPraktikEventSources(),
+      importedStudents: this.listPraktikImportedStudents(),
+      masterGrade9Count: masterGrade9.length,
+      masterGrade9Classes,
+      defaultSubjects: [...ExamService.DEFAULT_PRAKTIK_SUBJECTS],
+    };
+  }
+
+  public previewPraktikExcel(fileBuffer: Uint8Array, replaceExisting = true): ExcelPreviewResult {
+    const existingAsStudents: Student[] = this.listPraktikImportedStudents().map((s) => ({
+      ...s,
+      event_id: 0,
+      tingkat: 9,
+      foto_path: '',
+    }));
+    // Validasi ketat Kelas 9 menggunakan aturan ASAJ
+    return parseAndValidateExcel(fileBuffer, 'ASAJ', existingAsStudents, replaceExisting);
+  }
+
+  public commitPraktikExcelImport(
+    validRows: ExcelImportRow[],
+    replaceExisting = true
+  ): { importedCount: number } {
+    const rowsToInsert = validRows.filter((r) => r.isValid && r.jk && r.tingkat === 9);
+
+    this.db.transaction(() => {
+      if (replaceExisting) {
+        this.db.prepare('DELETE FROM praktik_students').run();
+      }
+      const ins = this.db.prepare(
+        `INSERT INTO praktik_students (nomor_urut_excel, nisn, nipd, nama, jk, kelas, nomor_peserta, tempat_lahir, tanggal_lahir)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      );
+      for (const r of rowsToInsert) {
+        const cleanNp = r.nomor_peserta && r.nomor_peserta.trim() ? r.nomor_peserta.trim() : null;
+        ins.run(
+          r.nomor_urut_excel,
+          r.nisn,
+          r.nipd,
+          r.nama,
+          r.jk,
+          r.kelas,
+          cleanNp,
+          (r.tempat_lahir ?? '').trim(),
+          (r.tanggal_lahir ?? '').trim()
+        );
+      }
+      this.examDb.logActivity(
+        null,
+        'IMPORT_PRAKTIK_KELAS9',
+        `Mengimpor ${rowsToInsert.length} peserta Kelas 9 untuk Kartu Ujian Praktik`
+      );
+    })();
+
+    return { importedCount: rowsToInsert.length };
+  }
+
+  public clearPraktikStudents(): void {
+    this.db.prepare('DELETE FROM praktik_students').run();
+    this.examDb.logActivity(
+      null,
+      'HAPUS_PRAKTIK_KELAS9',
+      'Menghapus data peserta Kelas 9 hasil import Ujian Praktik'
+    );
+  }
+
+  public generatePraktikNumbers(config?: {
+    kodeProvinsi?: string;
+    kodeKabupaten?: string;
+    kodeSekolah?: string;
+  }): { count: number } {
+    const imported = this.listPraktikImportedStudents();
+    if (imported.length === 0) {
+      throw new Error('Belum ada data peserta Kelas 9 pada modul Ujian Praktik.');
+    }
+    const school = this.getSchoolSettings();
+    const asStudents: Student[] = imported.map((s) => ({
+      ...s,
+      event_id: 0,
+      tingkat: 9,
+      foto_path: '',
+    }));
+    const generated = generateAsajParticipantNumbers(asStudents, new Set<string>(), {
+      kodeProvinsi: config?.kodeProvinsi ?? school.kode_provinsi,
+      kodeKabupaten: config?.kodeKabupaten ?? school.kode_kabupaten,
+      kodeSekolah: config?.kodeSekolah ?? school.kode_sekolah,
+    });
+    const upd = this.db.prepare('UPDATE praktik_students SET nomor_peserta = ? WHERE id = ?');
+    this.db.transaction(() => {
+      for (const item of generated) {
+        upd.run(item.nomor_peserta, item.id);
+      }
+    })();
+    this.examDb.logActivity(
+      null,
+      'GENERATE_NOMOR_PRAKTIK',
+      `Generate Nomor Peserta US Praktik untuk ${generated.length} siswa Kelas 9`
+    );
+    return { count: generated.length };
+  }
+
+  public async generateKartuPraktikPdfForModule(options: {
+    sourceType: 'event' | 'imported' | 'master';
+    eventId?: number;
+    kelasFilter?: string;
+  }): Promise<Uint8Array> {
+    const config = this.getPraktikConfig();
+    if (config.subjects.length === 0) {
+      throw new Error('Daftar mata pelajaran ujian praktik belum diatur.');
+    }
+
+    let rawStudents: Array<Pick<Student, 'nama' | 'kelas' | 'nisn' | 'nipd' | 'nomor_peserta'>> = [];
+    if (options.sourceType === 'imported') {
+      rawStudents = this.listPraktikImportedStudents();
+    } else if (options.sourceType === 'master') {
+      const master9 = this.listMasterStudents().filter((s) => s.tingkat === 9);
+      // Coba cocokan nomor_peserta dari event ASAJ (jika ada) berdasarkan NISN agar nomor ujian terisi otomatis
+      const asajEvent = this.listEvents().find((e) => e.jenis === 'ASAJ');
+      const asajNumByNisn = new Map<string, string>();
+      if (asajEvent) {
+        for (const st of this.listStudents(asajEvent.id)) {
+          if (st.nisn && st.nomor_peserta) {
+            asajNumByNisn.set(st.nisn.trim(), st.nomor_peserta);
+          }
+        }
+      }
+      rawStudents = master9.map((m) => ({
+        nama: m.nama,
+        kelas: m.kelas,
+        nisn: m.nisn,
+        nipd: m.nipd,
+        nomor_peserta: (m.nisn && asajNumByNisn.get(m.nisn.trim())) || null,
+      }));
+    } else {
+      const targetEventId = options.eventId ?? this.listPraktikEventSources()[0]?.eventId;
+      if (!targetEventId) {
+        throw new Error('Belum ada event di database yang memiliki peserta Kelas 9.');
+      }
+      rawStudents = this.listStudents(targetEventId).filter((s) => s.tingkat === 9);
+    }
+
+    const cleanKelas = (options.kelasFilter ?? '').trim().toUpperCase();
+    const filtered = cleanKelas && cleanKelas !== 'SEMUA'
+      ? rawStudents.filter((s) => s.kelas.trim().toUpperCase() === cleanKelas)
+      : rawStudents;
+
+    if (filtered.length === 0) {
+      throw new Error('Tidak ada peserta Kelas 9 yang sesuai dengan sumber/filter terpilih.');
+    }
+
+    const sorted = [...filtered].sort(
+      (a, b) =>
+        compareKelas(a.kelas, b.kelas) ||
+        a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' })
+    );
+
+    const school = this.getSchoolSettings();
+    const assets = this.getPdfAssets();
+    const bytes = await generateKartuPraktikPdf({
+      tahunAjaran: config.tahunAjaran,
+      lokasiPengesahan: config.lokasiPengesahan,
+      tanggalPengesahan: config.tanggalPengesahan,
+      school,
+      students: sorted,
+      subjects: config.subjects,
+      assets,
+    });
+
+    this.examDb.logActivity(
+      options.sourceType === 'event' ? (options.eventId ?? null) : null,
+      'CETAK_KARTU_PRAKTIK',
+      `Mencetak PDF Kartu Ujian Praktik A6 (${sorted.length} peserta Kelas 9, ${config.subjects.length} mapel)`
+    );
+
+    return bytes;
+  }
+
+  // ===================== MASTER SISWA TAHUNAN (SOLUSI #2) =====================
+
+  public backfillMasterFromLatestEventIfNeeded(): number {
+    const flag = this.db
+      .prepare("SELECT value FROM app_meta WHERE key = 'master_backfill_done'")
+      .get() as { value: string } | undefined;
+    if (flag?.value === '1') return 0;
+
+    const existingCount = (
+      this.db.prepare('SELECT COUNT(*) as c FROM master_students').get() as { c: number }
+    ).c;
+    if (existingCount > 0) {
+      this.db
+        .prepare("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('master_backfill_done', '1')")
+        .run();
+      return 0;
+    }
+
+    const events = this.listEvents();
+    let bestEventId: number | null = null;
+    for (const ev of events) {
+      const cnt = (
+        this.db.prepare('SELECT COUNT(*) as c FROM students WHERE event_id = ?').get(ev.id) as { c: number }
+      ).c;
+      if (cnt > 0 && ev.jenis !== 'ASAJ') {
+        bestEventId = ev.id;
+        break;
+      }
+      if (cnt > 0 && bestEventId === null) {
+        bestEventId = ev.id;
+      }
+    }
+
+    this.db
+      .prepare("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('master_backfill_done', '1')")
+      .run();
+
+    if (!bestEventId) return 0;
+    const res = this.pullMasterFromEvent(bestEventId, false);
+    return res.importedCount;
+  }
+
+  public listMasterStudents(): MasterStudent[] {
+    const rows = this.db.prepare('SELECT * FROM master_students').all() as MasterStudent[];
+    return rows.sort(
+      (a, b) =>
+        compareKelas(a.kelas, b.kelas) ||
+        a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' }) ||
+        a.id - b.id
+    );
+  }
+
+  public listMasterClassesWithStats(): MasterClassStats[] {
+    const students = this.listMasterStudents();
+    const map = new Map<string, MasterClassStats>();
+    for (const s of students) {
+      const cur = map.get(s.kelas) ?? {
+        kelas: s.kelas,
+        tingkat: s.tingkat,
+        isKhusus: s.is_khusus === 1,
+        total: 0,
+        countL: 0,
+        countP: 0,
+      };
+      if (s.is_khusus === 1) cur.isKhusus = true;
+      cur.total++;
+      if (s.jk === 'L') cur.countL++;
+      else cur.countP++;
+      map.set(s.kelas, cur);
+    }
+    return Array.from(map.values()).sort((a, b) => compareKelas(a.kelas, b.kelas));
+  }
+
+  public toggleMasterClassKhusus(kelas: string, isKhusus: boolean): void {
+    const val = isKhusus ? 1 : 0;
+    this.db.prepare('UPDATE master_students SET is_khusus = ? WHERE kelas = ?').run(val, kelas);
+    this.examDb.logActivity(
+      null,
+      'UBAH_KELAS_MASTER',
+      `Mengatur kelas ${kelas} di Master Siswa menjadi ${isKhusus ? 'Santri' : 'Reguler'}`
+    );
+  }
+
+  public previewMasterExcel(fileBuffer: Uint8Array, replaceExisting: boolean): ExcelPreviewResult {
+    const existingAsStudents: Student[] = this.listMasterStudents().map((s) => ({
+      ...s,
+      event_id: 0,
+      nomor_peserta: null,
+    }));
+    // Terima Tingkat 7, 8, 9 secara lengkap
+    return parseAndValidateExcel(fileBuffer, 'ASAS', existingAsStudents, replaceExisting);
+  }
+
+  public commitMasterExcelImport(
+    validRows: ExcelImportRow[],
+    replaceExisting: boolean
+  ): { importedCount: number } {
+    const rowsToInsert = validRows.filter((r) => r.isValid && r.jk && r.tingkat);
+
+    this.db.transaction(() => {
+      const existingKhususMap = new Map<string, number>();
+      for (const m of this.listMasterStudents()) {
+        if (m.is_khusus === 1) existingKhususMap.set(m.kelas, 1);
+      }
+      const prevPhotos = replaceExisting ? this.listMasterStudents().map((s) => s.foto_path).filter(Boolean) : [];
+
+      if (replaceExisting) {
+        this.db.prepare('DELETE FROM master_students').run();
+      }
+
+      const ins = this.db.prepare(
+        `INSERT INTO master_students (nomor_urut_excel, nisn, nipd, nama, jk, kelas, tingkat, is_khusus, tempat_lahir, tanggal_lahir, foto_path)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '')`
+      );
+      for (const r of rowsToInsert) {
+        ins.run(
+          r.nomor_urut_excel,
+          r.nisn,
+          r.nipd,
+          r.nama,
+          r.jk,
+          r.kelas,
+          r.tingkat,
+          existingKhususMap.get(r.kelas) ?? 0,
+          (r.tempat_lahir ?? '').trim(),
+          (r.tanggal_lahir ?? '').trim()
+        );
+      }
+
+      for (const fp of prevPhotos) {
+        this.removeStudentPhotoFile(fp);
+      }
+
+      this.examDb.logActivity(
+        null,
+        'IMPORT_MASTER_SISWA',
+        `Mengimpor ${rowsToInsert.length} siswa ke Master Siswa (${replaceExisting ? 'ganti data lama' : 'tambah mutasi masuk'})`
+      );
+    })();
+
+    return { importedCount: rowsToInsert.length };
+  }
+
+  public createMasterStudent(input: {
+    nama: string;
+    kelas: string;
+    jk: string;
+    nisn?: string;
+    nipd?: string;
+    tempat_lahir?: string;
+    tanggal_lahir?: string;
+    is_khusus?: boolean;
+  }): MasterStudent {
+    const nama = (input.nama ?? '').trim();
+    if (!nama) throw new Error('Nama siswa wajib diisi.');
+    const jk = normalizeGender(input.jk);
+    if (!jk) throw new Error('Jenis kelamin harus L atau P.');
+    const parsedKelas = parseKelas(input.kelas);
+    const kelasErr = validateKelasForEvent(parsedKelas.tingkat, 'ASAS');
+    if (kelasErr || !parsedKelas.tingkat) {
+      throw new Error(kelasErr || 'Format kelas tidak valid.');
+    }
+
+    const nisn = (input.nisn ?? '').trim();
+    const nipd = (input.nipd ?? '').trim();
+    if (nisn) {
+      const dup = this.db.prepare('SELECT id FROM master_students WHERE nisn = ?').get(nisn);
+      if (dup) throw new Error(`NISN "${nisn}" sudah terdaftar di Master Siswa.`);
+    }
+
+    const existingClassRow = this.db
+      .prepare('SELECT is_khusus FROM master_students WHERE kelas = ? LIMIT 1')
+      .get(parsedKelas.kelas) as { is_khusus: number } | undefined;
+    const isKhususInt =
+      input.is_khusus !== undefined
+        ? input.is_khusus
+          ? 1
+          : 0
+        : existingClassRow?.is_khusus ?? 0;
+
+    const maxSeqRow = this.db
+      .prepare('SELECT COALESCE(MAX(nomor_urut_excel), 0) as m FROM master_students')
+      .get() as { m: number };
+    const nextUrut = (maxSeqRow?.m ?? 0) + 1;
+
+    const info = this.db
+      .prepare(
+        `INSERT INTO master_students (nomor_urut_excel, nisn, nipd, nama, jk, kelas, tingkat, is_khusus, tempat_lahir, tanggal_lahir, foto_path)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '')`
+      )
+      .run(
+        nextUrut,
+        nisn,
+        nipd,
+        nama,
+        jk,
+        parsedKelas.kelas,
+        parsedKelas.tingkat,
+        isKhususInt,
+        (input.tempat_lahir ?? '').trim(),
+        (input.tanggal_lahir ?? '').trim()
+      );
+
+    this.examDb.logActivity(null, 'TAMBAH_MASTER_SISWA', `Menambahkan siswa mutasi masuk "${nama}" (${parsedKelas.kelas})`);
+    return this.db.prepare('SELECT * FROM master_students WHERE id = ?').get(Number(info.lastInsertRowid)) as MasterStudent;
+  }
+
+  public updateMasterStudent(
+    id: number,
+    input: {
+      nama: string;
+      kelas: string;
+      jk: string;
+      nisn?: string;
+      nipd?: string;
+      tempat_lahir?: string;
+      tanggal_lahir?: string;
+    }
+  ): MasterStudent {
+    const existing = this.db.prepare('SELECT * FROM master_students WHERE id = ?').get(id) as MasterStudent | undefined;
+    if (!existing) throw new Error('Siswa tidak ditemukan di Master Siswa.');
+
+    const nama = (input.nama ?? '').trim();
+    if (!nama) throw new Error('Nama siswa wajib diisi.');
+    const jk = normalizeGender(input.jk);
+    if (!jk) throw new Error('Jenis kelamin harus L atau P.');
+    const parsedKelas = parseKelas(input.kelas);
+    const kelasErr = validateKelasForEvent(parsedKelas.tingkat, 'ASAS');
+    if (kelasErr || !parsedKelas.tingkat) {
+      throw new Error(kelasErr || 'Format kelas tidak valid.');
+    }
+
+    const nisn = (input.nisn ?? '').trim();
+    const nipd = (input.nipd ?? '').trim();
+    if (nisn) {
+      const dup = this.db.prepare('SELECT id FROM master_students WHERE nisn = ? AND id != ?').get(nisn, id);
+      if (dup) throw new Error(`NISN "${nisn}" sudah dipakai siswa lain di Master Siswa.`);
+    }
+
+    this.db
+      .prepare(
+        `UPDATE master_students
+         SET nisn = ?, nipd = ?, nama = ?, jk = ?, kelas = ?, tingkat = ?, tempat_lahir = ?, tanggal_lahir = ?
+         WHERE id = ?`
+      )
+      .run(
+        nisn,
+        nipd,
+        nama,
+        jk,
+        parsedKelas.kelas,
+        parsedKelas.tingkat,
+        (input.tempat_lahir ?? '').trim(),
+        (input.tanggal_lahir ?? '').trim(),
+        id
+      );
+
+    this.examDb.logActivity(null, 'EDIT_MASTER_SISWA', `Memperbarui siswa Master "${nama}" (${parsedKelas.kelas})`);
+    return this.db.prepare('SELECT * FROM master_students WHERE id = ?').get(id) as MasterStudent;
+  }
+
+  public deleteMasterStudents(ids: number[]): { deletedCount: number } {
+    const cleanIds = Array.from(
+      new Set(ids.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0))
+    );
+    if (cleanIds.length === 0) return { deletedCount: 0 };
+
+    const deletedCount = this.db.transaction(() => {
+      let total = 0;
+      const chunkSize = 400;
+      for (let i = 0; i < cleanIds.length; i += chunkSize) {
+        const chunk = cleanIds.slice(i, i + chunkSize);
+        const placeholders = chunk.map(() => '?').join(',');
+        const targets = this.db
+          .prepare(`SELECT id, foto_path FROM master_students WHERE id IN (${placeholders})`)
+          .all(...chunk) as Array<{ id: number; foto_path: string }>;
+        const info = this.db
+          .prepare(`DELETE FROM master_students WHERE id IN (${placeholders})`)
+          .run(...chunk);
+        total += info.changes;
+        for (const t of targets) {
+          this.removeStudentPhotoFile(t.foto_path);
+        }
+      }
+      if (total > 0) {
+        this.examDb.logActivity(null, 'HAPUS_MASTER_SISWA', `Menghapus ${total} siswa dari Master Siswa (mutasi keluar)`);
+      }
+      return total;
+    })();
+
+    return { deletedCount };
+  }
+
+  public clearMasterStudents(): void {
+    this.db.transaction(() => {
+      const existing = this.listMasterStudents();
+      this.db.prepare('DELETE FROM master_students').run();
+      for (const s of existing) {
+        this.removeStudentPhotoFile(s.foto_path);
+      }
+      this.examDb.logActivity(null, 'HAPUS_SEMUA_MASTER', 'Menghapus seluruh data Master Siswa');
+    })();
+  }
+
+  public getMasterStudentPhotosMap(): Record<number, string> {
+    const students = this.listMasterStudents();
+    const out: Record<number, string> = {};
+    for (const s of students) {
+      if (!s.foto_path) continue;
+      const full = path.join(this.examDb.photosDir, path.basename(s.foto_path));
+      if (!fs.existsSync(full)) continue;
+      try {
+        const bytes = fs.readFileSync(full);
+        const ext = path.extname(full).toLowerCase();
+        const mime = ext === '.png' ? 'image/png' : 'image/jpeg';
+        out[s.id] = `data:${mime};base64,${bytes.toString('base64')}`;
+      } catch {
+        // skip
+      }
+    }
+    return out;
+  }
+
+  public saveMasterStudentPhoto(studentId: number, _filename: string, base64Data: string): MasterStudent {
+    const stu = this.db.prepare('SELECT * FROM master_students WHERE id = ?').get(studentId) as MasterStudent | undefined;
+    if (!stu) throw new Error('Siswa tidak ditemukan di Master Siswa.');
+
+    const cleaned = base64Data.replace(/^data:image\/[^;]+;base64,/, '');
+    const bytes = Buffer.from(cleaned, 'base64');
+    const ext = this.detectImageExt(bytes);
+    if (!ext) throw new Error('Format file foto harus gambar JPG atau PNG yang valid.');
+
+    const oldPath = stu.foto_path;
+    const destName = `photo_master_stu${studentId}_${Date.now()}${ext}`;
+    fs.writeFileSync(path.join(this.examDb.photosDir, destName), bytes);
+    this.db.prepare('UPDATE master_students SET foto_path = ? WHERE id = ?').run(destName, studentId);
+    this.removeStudentPhotoFile(oldPath);
+
+    this.examDb.logActivity(null, 'UPLOAD_FOTO_MASTER', `Mengunggah pas foto Master untuk ${stu.nama} (${stu.nisn})`);
+    return this.db.prepare('SELECT * FROM master_students WHERE id = ?').get(studentId) as MasterStudent;
+  }
+
+  public deleteMasterStudentPhoto(studentId: number): MasterStudent {
+    const stu = this.db.prepare('SELECT * FROM master_students WHERE id = ?').get(studentId) as MasterStudent | undefined;
+    if (!stu) throw new Error('Siswa tidak ditemukan di Master Siswa.');
+
+    const oldPath = stu.foto_path;
+    this.db.prepare("UPDATE master_students SET foto_path = '' WHERE id = ?").run(studentId);
+    this.removeStudentPhotoFile(oldPath);
+    this.examDb.logActivity(null, 'HAPUS_FOTO_MASTER', `Menghapus pas foto Master ${stu.nama}`);
+    return this.db.prepare('SELECT * FROM master_students WHERE id = ?').get(studentId) as MasterStudent;
+  }
+
+  public importMasterStudentPhotosZip(zipBase64: string): StudentPhotoZipResult {
+    const cleaned = zipBase64.replace(/^data:[^;]+;base64,/, '');
+    const buf = Buffer.from(cleaned, 'base64');
+    let zip: AdmZip;
+    try {
+      zip = new AdmZip(buf);
+    } catch {
+      throw new Error('File ZIP tidak valid atau rusak.');
+    }
+
+    const students = this.listMasterStudents();
+    const byNisn = new Map<string, MasterStudent>();
+    for (const s of students) {
+      const key = s.nisn.trim();
+      if (key) byNisn.set(key, s);
+    }
+
+    const matchedStudentIds: number[] = [];
+    const unmatchedFiles: Array<{ filename: string; reason: string }> = [];
+    const updates: Array<{ stu: MasterStudent; destName: string; oldPath: string }> = [];
+
+    for (const entry of zip.getEntries()) {
+      if (entry.isDirectory || entry.entryName.includes('__MACOSX')) continue;
+      const base = path.basename(entry.entryName);
+      if (!base || base.startsWith('.')) continue;
+
+      if (!/\.jpg$/i.test(base)) {
+        unmatchedFiles.push({ filename: base, reason: 'Nama file wajib berformat nisn.jpg (ekstensi .jpg)' });
+        continue;
+      }
+
+      const nisnKey = base.replace(/\.jpg$/i, '').trim();
+      const student = byNisn.get(nisnKey);
+      if (!student) {
+        unmatchedFiles.push({ filename: base, reason: `NISN "${nisnKey}" tidak ditemukan di Master Siswa` });
+        continue;
+      }
+
+      const bytes = entry.getData();
+      const ext = this.detectImageExt(bytes);
+      if (!ext) {
+        unmatchedFiles.push({ filename: base, reason: 'Isi file bukan gambar JPG/PNG yang valid' });
+        continue;
+      }
+
+      const destName = `photo_master_stu${student.id}_${Date.now()}${ext}`;
+      fs.writeFileSync(path.join(this.examDb.photosDir, destName), bytes);
+      updates.push({ stu: student, destName, oldPath: student.foto_path });
+      matchedStudentIds.push(student.id);
+    }
+
+    if (updates.length > 0) {
+      const updStmt = this.db.prepare('UPDATE master_students SET foto_path = ? WHERE id = ?');
+      this.db.transaction(() => {
+        for (const u of updates) {
+          updStmt.run(u.destName, u.stu.id);
+          this.removeStudentPhotoFile(u.oldPath);
+        }
+        this.examDb.logActivity(
+          null,
+          'UPLOAD_FOTO_ZIP_MASTER',
+          `Upload massal ZIP pas foto Master: ${updates.length} cocok, ${unmatchedFiles.length} dilewati`
+        );
+      })();
+    }
+
+    return {
+      uploadedCount: updates.length,
+      matchedStudentIds,
+      unmatchedFiles,
+    };
+  }
+
+  public pullMasterFromEvent(eventId: number, replaceExisting = true): { importedCount: number } {
+    const ev = this.getEventById(eventId);
+    if (!ev) throw new Error('Event sumber tidak ditemukan.');
+    const students = this.listStudents(eventId);
+    if (students.length === 0) throw new Error('Event sumber belum memiliki data peserta.');
+
+    const specialSet = new Set(
+      this.listClassSettingsRaw(eventId)
+        .filter((c) => c.is_khusus === 1)
+        .map((c) => c.kelas)
+    );
+
+    this.db.transaction(() => {
+      const oldPhotos = replaceExisting ? this.listMasterStudents().map((s) => s.foto_path).filter(Boolean) : [];
+      if (replaceExisting) {
+        this.db.prepare('DELETE FROM master_students').run();
+      }
+      const ins = this.db.prepare(
+        `INSERT INTO master_students (nomor_urut_excel, nisn, nipd, nama, jk, kelas, tingkat, is_khusus, tempat_lahir, tanggal_lahir, foto_path)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      );
+      for (const s of students) {
+        ins.run(
+          s.nomor_urut_excel,
+          s.nisn,
+          s.nipd,
+          s.nama,
+          s.jk,
+          s.kelas,
+          s.tingkat,
+          specialSet.has(s.kelas) ? 1 : 0,
+          s.tempat_lahir ?? '',
+          s.tanggal_lahir ?? '',
+          s.foto_path ?? ''
+        );
+      }
+      for (const fp of oldPhotos) {
+        this.removeStudentPhotoFile(fp);
+      }
+      this.examDb.logActivity(
+        eventId,
+        'SALIN_EVENT_KE_MASTER',
+        `Menyalin ${students.length} siswa dari "${ev.nama}" ke Master Siswa`
+      );
+    })();
+
+    return { importedCount: students.length };
+  }
+
+  public syncEventStudentsFromMaster(eventId: number): MasterSyncResult {
+    const ev = this.getEventById(eventId);
+    if (!ev) throw new Error('Event tidak ditemukan.');
+
+    const allMaster = this.listMasterStudents();
+    const eligibleMaster = ev.jenis === 'ASAJ'
+      ? allMaster.filter((m) => m.tingkat === 9)
+      : allMaster;
+
+    if (eligibleMaster.length === 0) {
+      throw new Error(
+        ev.jenis === 'ASAJ'
+          ? 'Belum ada siswa Kelas 9 di Master Siswa. Silakan isi Master Siswa terlebih dahulu.'
+          : 'Master Siswa masih kosong. Silakan import Excel di menu Master Siswa terlebih dahulu.'
+      );
+    }
+
+    const identityKey = (s: { nisn: string; nipd: string; nama: string; kelas: string }) => {
+      const nisn = (s.nisn || '').trim();
+      if (nisn) return `NISN:${nisn}`;
+      const nipd = (s.nipd || '').trim();
+      if (nipd) return `NIPD:${nipd}`;
+      return `NAMA:${s.nama.trim().toUpperCase()}|${s.kelas.trim().toUpperCase()}`;
+    };
+
+    const result = this.db.transaction(() => {
+      const existing = this.listStudents(eventId);
+      const existingByKey = new Map<string, Student>();
+      for (const ex of existing) {
+        existingByKey.set(identityKey(ex), ex);
+      }
+
+      const masterByKey = new Map<string, MasterStudent>();
+      for (const m of eligibleMaster) {
+        masterByKey.set(identityKey(m), m);
+      }
+
+      let addedCount = 0;
+      let updatedCount = 0;
+      let removedCount = 0;
+
+      const updStmt = this.db.prepare(
+        `UPDATE students
+         SET nomor_urut_excel = ?, nisn = ?, nipd = ?, nama = ?, jk = ?, kelas = ?, tingkat = ?, tempat_lahir = ?, tanggal_lahir = ?, foto_path = CASE WHEN ? != '' THEN ? ELSE foto_path END
+         WHERE id = ? AND event_id = ?`
+      );
+      const insStmt = this.db.prepare(
+        `INSERT INTO students (event_id, nomor_urut_excel, nisn, nipd, nama, jk, kelas, nomor_peserta, tingkat, tempat_lahir, tanggal_lahir, foto_path)
+         VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)`
+      );
+
+      for (const m of eligibleMaster) {
+        const key = identityKey(m);
+        const match = existingByKey.get(key);
+        if (match) {
+          const mf = m.foto_path ?? '';
+          updStmt.run(
+            m.nomor_urut_excel,
+            m.nisn,
+            m.nipd,
+            m.nama,
+            m.jk,
+            m.kelas,
+            m.tingkat,
+            m.tempat_lahir ?? '',
+            m.tanggal_lahir ?? '',
+            mf,
+            mf,
+            match.id,
+            eventId
+          );
+          updatedCount++;
+        } else {
+          insStmt.run(
+            eventId,
+            m.nomor_urut_excel,
+            m.nisn,
+            m.nipd,
+            m.nama,
+            m.jk,
+            m.kelas,
+            m.tingkat,
+            m.tempat_lahir ?? '',
+            m.tanggal_lahir ?? '',
+            m.foto_path ?? ''
+          );
+          addedCount++;
+        }
+      }
+
+      const removedPhotos: string[] = [];
+      for (const ex of existing) {
+        const key = identityKey(ex);
+        if (!masterByKey.has(key)) {
+          this.db.prepare('DELETE FROM room_assignments WHERE event_id = ? AND student_id = ?').run(eventId, ex.id);
+          this.db.prepare('DELETE FROM students WHERE id = ? AND event_id = ?').run(ex.id, eventId);
+          if (ex.foto_path) removedPhotos.push(ex.foto_path);
+          removedCount++;
+        }
+      }
+
+      for (const fp of removedPhotos) {
+        this.removeStudentPhotoFile(fp);
+      }
+
+      // Sinkronkan daftar kelas & flag Santri/Khusus dari Master
+      this.syncClassSettings(eventId);
+      const updKhusus = this.db.prepare(
+        'UPDATE class_settings SET is_khusus = ? WHERE event_id = ? AND kelas = ?'
+      );
+      const masterKhususMap = new Map<string, number>();
+      for (const m of eligibleMaster) {
+        if (m.is_khusus === 1) masterKhususMap.set(m.kelas, 1);
+        else if (!masterKhususMap.has(m.kelas)) masterKhususMap.set(m.kelas, 0);
+      }
+      for (const [kelas, isK] of masterKhususMap.entries()) {
+        updKhusus.run(isK, eventId, kelas);
+      }
+
+      const totalCount = (
+        this.db.prepare('SELECT COUNT(*) as c FROM students WHERE event_id = ?').get(eventId) as { c: number }
+      ).c;
+
+      this.examDb.logActivity(
+        eventId,
+        'SINKRON_MASTER_SISWA',
+        `Sinkronisasi Master Siswa ke "${ev.nama}": +${addedCount} masuk, ${updatedCount} diperbarui, -${removedCount} keluar (total ${totalCount} peserta)`
+      );
+
+      return { addedCount, updatedCount, removedCount, totalCount };
+    })();
+
+    return result;
   }
 }

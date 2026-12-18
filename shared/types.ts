@@ -303,3 +303,74 @@ export interface BackupFileInfo {
   sizeBytes: number;
   createdAt: string;
 }
+
+export interface PraktikConfig {
+  tahunAjaran: string;
+  lokasiPengesahan: string;
+  tanggalPengesahan: string;
+  subjects: string[];
+}
+
+export interface PraktikEventSourceInfo {
+  eventId: number;
+  nama: string;
+  jenis: EventJenis;
+  tahun_ajaran: string;
+  grade9Count: number;
+  classes: string[];
+}
+
+export interface PraktikImportedStudent {
+  id: number;
+  nomor_urut_excel: number;
+  nisn: string;
+  nipd: string;
+  nama: string;
+  jk: Gender;
+  kelas: string;
+  nomor_peserta: string | null;
+  tempat_lahir: string;
+  tanggal_lahir: string;
+}
+
+export interface PraktikDataState {
+  config: PraktikConfig;
+  eventSources: PraktikEventSourceInfo[];
+  importedStudents: PraktikImportedStudent[];
+  masterGrade9Count: number;
+  masterGrade9Classes: string[];
+  defaultSubjects: string[];
+}
+
+export interface MasterStudent {
+  id: number;
+  nomor_urut_excel: number;
+  nisn: string;
+  nipd: string;
+  nama: string;
+  jk: Gender;
+  kelas: string;
+  tingkat: Tingkat;
+  is_khusus: number; // 0 | 1
+  tempat_lahir: string;
+  tanggal_lahir: string;
+  foto_path: string;
+}
+
+export interface MasterClassStats {
+  kelas: string;
+  tingkat: Tingkat;
+  isKhusus: boolean;
+  total: number;
+  countL: number;
+  countP: number;
+}
+
+export interface MasterSyncResult {
+  addedCount: number;
+  updatedCount: number;
+  removedCount: number;
+  totalCount: number;
+}
+
+

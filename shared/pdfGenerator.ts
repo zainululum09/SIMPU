@@ -1471,6 +1471,457 @@ export async function generateKartuPesertaPdf(params: {
   return pdfDoc.save();
 }
 
+function formatNomorPesertaSpaced(raw: string | null | undefined): string {
+  const clean = sanitizePdfText(raw ?? '').trim();
+  if (!clean) return '-';
+  if (!clean.includes('-')) return clean;
+  return clean
+    .split('-')
+    .map((part) =>
+      part
+        .trim()
+        .split('')
+        .join(' ')
+    )
+    .join('  -  ');
+}
+
+function formatKelasDisplay(kelas: string): string {
+  const clean = sanitizePdfText(kelas).trim().toUpperCase();
+  const match = clean.match(/^([789])\s*([A-Z0-9]+)$/);
+  if (match) return `${match[1]} ${match[2]}`;
+  return clean || '-';
+}
+
+/**
+ * MODUL BARU: Kartu Tanda Peserta Ujian Sekolah Praktik (A6 Portrait, 4 kartu per lembar A4 2x2)
+ * Sesuai template resmi:
+ * - Kop Sekolah
+ * - Judul: KARTU TANDA PESERTA / UJIAN SEKOLAH PRAKTIK / TAHUN AJARAN <tahunAjaran>
+ * - Identitas 4 baris: NOMOR PESERTA, NAMA SISWA, KELAS, NIS / NISN
+ * - Subjudul: JADWAL US PRAKTIK
+ * - Tabel 4 kolom: No. | Hari / Tanggal Pelaksanaan (KOSONG) | Mata Pelajaran | Paraf Penguji (KOSONG)
+ * - Pengesahan Kepala Sekolah di kanan bawah dengan garis bawah nama
+ */
+export async function generateKartuPraktikPdf(params: {
+  tahunAjaran: string;
+  lokasiPengesahan: string;
+  tanggalPengesahan: string;
+  school: SchoolSetting;
+  students: Array<Pick<Student, 'nama' | 'kelas' | 'nisn' | 'nipd' | 'nomor_peserta'>>;
+  subjects: string[];
+  assets?: PdfAssets;
+}): Promise<Uint8Array> {
+  const {
+    tahunAjaran,
+    lokasiPengesahan,
+    tanggalPengesahan,
+    school,
+    students,
+    subjects,
+    assets,
+  } = params;
+
+  const pdfDoc = await PDFDocument.create();
+  const { fontRegular, fontBold } = await embedTahomaFonts(pdfDoc);
+
+  const logoImg = await tryEmbedImage(pdfDoc, assets?.logoBytes);
+  const kopUtuhImg = school.kop_mode === 'utuh' ? await tryEmbedImage(pdfDoc, assets?.kopUtuhBytes) : null;
+  const ttdImg = await tryEmbedImage(pdfDoc, assets?.ttdBytes);
+
+  const cleanLokasi = sanitizePdfText(lokasiPengesahan || school.lokasi_pengesahan || '').trim();
+  const cleanTgl = tanggalPengesahan ? formatTanggalIndoLong(tanggalPengesahan) : '';
+  const pengesahanLine = [cleanLokasi, cleanTgl].filter(Boolean).join(', ');
+  const cleanTahun = sanitizePdfText(tahunAjaran || '').trim().replace(/\//g, ' - ') || '2025 - 2026';
+
+  const cleanSubjects = subjects.map((s) => sanitizePdfText(s).trim()).filter(Boolean);
+
+  const cardW = A4_WIDTH / 2; // 105 mm = 297.64 pt
+  const cardH = A4_HEIGHT / 2; // 148.5 mm = 420.94 pt
+
+  const drawCropMarks = (page: PDFPage) => {
+    const c = rgb(0.55, 0.55, 0.55);
+    const len = 8;
+    page.drawLine({ start: { x: cardW, y: 0 }, end: { x: cardW, y: len }, thickness: 0.5, color: c });
+    page.drawLine({ start: { x: cardW, y: A4_HEIGHT - len }, end: { x: cardW, y: A4_HEIGHT }, thickness: 0.5, color: c });
+    page.drawLine({ start: { x: cardW, y: cardH - len }, end: { x: cardW, y: cardH + len }, thickness: 0.5, color: c });
+    page.drawLine({ start: { x: 0, y: cardH }, end: { x: len, y: cardH }, thickness: 0.5, color: c });
+    page.drawLine({ start: { x: A4_WIDTH - len, y: cardH }, end: { x: A4_WIDTH, y: cardH }, thickness: 0.5, color: c });
+    page.drawLine({ start: { x: cardW - len, y: cardH }, end: { x: cardW + len, y: cardH }, thickness: 0.5, color: c });
+    page.drawLine({
+      start: { x: cardW, y: 8 },
+      end: { x: cardW, y: A4_HEIGHT - 8 },
+      thickness: 0.3,
+      dashArray: [3, 3],
+      color: rgb(0.75, 0.75, 0.75),
+    });
+    page.drawLine({
+      start: { x: 8, y: cardH },
+      end: { x: A4_WIDTH - 8, y: cardH },
+      thickness: 0.3,
+      dashArray: [3, 3],
+      color: rgb(0.75, 0.75, 0.75),
+    });
+  };
+
+  const borderColor = rgb(0.18, 0.22, 0.28);
+  const textDark = rgb(0.04, 0.06, 0.12);
+  const baseFontSize = 8;
+
+  for (let i = 0; i < students.length; i += 4) {
+    const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
+    drawCropMarks(page);
+
+    for (let slot = 0; slot < 4 && i + slot < students.length; slot++) {
+      const student = students[i + slot];
+      const col = slot % 2;
+      const row = Math.floor(slot / 2);
+      const originX = col * cardW;
+      const originY = row === 0 ? cardH : 0;
+
+      const pad = 4;
+      const boxX = originX + pad;
+      const boxY = originY + pad;
+      const boxW = cardW - pad * 2; // 289.64 pt
+      const boxH = cardH - pad * 2; // 412.94 pt
+
+      // Subtle card border along A6 bounds
+      page.drawRectangle({
+        x: boxX,
+        y: boxY,
+        width: boxW,
+        height: boxH,
+        borderWidth: 0.65,
+        borderColor: rgb(0.72, 0.76, 0.82),
+      });
+
+      // Header Kop Sekolah
+      let cursorY = boxY + boxH - 11;
+      if (kopUtuhImg) {
+        const kopDims = kopUtuhImg.scaleToFit(boxW - 10, 18 * MM);
+        const kopTop = boxY + boxH - 4;
+        page.drawImage(kopUtuhImg, {
+          x: boxX + (boxW - kopDims.width) / 2,
+          y: kopTop - kopDims.height,
+          width: kopDims.width,
+          height: kopDims.height,
+        });
+        cursorY = kopTop - kopDims.height - 2;
+      } else {
+        const kopLeft = boxX + 8;
+        if (logoImg) {
+          const logoDims = logoImg.scaleToFit(28, 28);
+          page.drawImage(logoImg, {
+            x: kopLeft,
+            y: cursorY - logoDims.height + 6,
+            width: logoDims.width,
+            height: logoDims.height,
+          });
+        }
+
+        const textCenterX = boxX + (logoImg ? 38 : 8) + (boxW - (logoImg ? 46 : 16)) / 2;
+        const schoolMaxW = boxW - (logoImg ? 48 : 18);
+        const schoolName = truncateText(school.nama_sekolah.toUpperCase(), fontBold, 9.5, schoolMaxW);
+        const schoolW = fontBold.widthOfTextAtSize(schoolName, 9.5);
+        page.drawText(schoolName, {
+          x: textCenterX - schoolW / 2,
+          y: cursorY,
+          size: 9.5,
+          font: fontBold,
+          color: textDark,
+        });
+
+        cursorY -= 9.5;
+        const addr = truncateText(school.alamat, fontRegular, 7.2, schoolMaxW);
+        const addrW = fontRegular.widthOfTextAtSize(addr, 7.2);
+        page.drawText(addr, {
+          x: textCenterX - addrW / 2,
+          y: cursorY,
+          size: 7.2,
+          font: fontRegular,
+          color: rgb(0.25, 0.28, 0.34),
+        });
+
+        cursorY -= 9;
+        const npsnTxt = sanitizePdfText(`NPSN: ${school.npsn}`);
+        const npsnW = fontRegular.widthOfTextAtSize(npsnTxt, 7.2);
+        page.drawText(npsnTxt, {
+          x: textCenterX - npsnW / 2,
+          y: cursorY,
+          size: 7.2,
+          font: fontRegular,
+          color: rgb(0.25, 0.28, 0.34),
+        });
+
+        cursorY -= 4.5;
+        page.drawLine({
+          start: { x: boxX + 6, y: cursorY },
+          end: { x: boxX + boxW - 6, y: cursorY },
+          thickness: 1.1,
+          color: textDark,
+        });
+      }
+
+      // Title Banner (3 centered bold lines)
+      cursorY -= 9.5;
+      const titleLines = [
+        { text: 'KARTU TANDA PESERTA', size: 9 },
+        { text: 'UJIAN SEKOLAH PRAKTIK', size: 9 },
+        { text: `TAHUN AJARAN ${cleanTahun}`, size: 9 },
+      ];
+      for (const tl of titleLines) {
+        const fitted = truncateText(tl.text, fontBold, tl.size, boxW - 14);
+        const tw = fontBold.widthOfTextAtSize(fitted, tl.size);
+        page.drawText(fitted, {
+          x: boxX + (boxW - tw) / 2,
+          y: cursorY,
+          size: tl.size,
+          font: fontBold,
+          color: textDark,
+        });
+        cursorY -= 10.2;
+      }
+
+      // 4-Row Identity Table
+      cursorY += 5;
+      const tblX = boxX + 10;
+      const tblW = boxW - 20; // 269.64 pt
+      const idRowH = 13.5;
+      const idLabelW = 78;
+      const idValW = tblW - idLabelW;
+
+      const idRows: Array<[string, string]> = [
+        ['NOMOR PESERTA', formatNomorPesertaSpaced(student.nomor_peserta)],
+        ['NAMA SISWA', sanitizePdfText(student.nama || '-').toUpperCase()],
+        ['KELAS', formatKelasDisplay(student.kelas)],
+        ['NIS / NISN', `${student.nipd || '-'} / ${student.nisn || '-'}`],
+      ];
+
+      for (const [label, val] of idRows) {
+        const ry = cursorY - idRowH;
+        page.drawRectangle({
+          x: tblX,
+          y: ry,
+          width: idLabelW,
+          height: idRowH,
+          borderWidth: 0.55,
+          borderColor,
+        });
+        page.drawRectangle({
+          x: tblX + idLabelW,
+          y: ry,
+          width: idValW,
+          height: idRowH,
+          borderWidth: 0.55,
+          borderColor,
+        });
+        page.drawText(truncateText(label, fontRegular, baseFontSize, idLabelW - 6), {
+          x: tblX + 4,
+          y: ry + (idRowH - baseFontSize) / 2 + 1.4,
+          size: baseFontSize,
+          font: fontRegular,
+          color: textDark,
+        });
+        page.drawText(truncateText(val, fontBold, baseFontSize, idValW - 8), {
+          x: tblX + idLabelW + 4,
+          y: ry + (idRowH - baseFontSize) / 2 + 1.4,
+          size: baseFontSize,
+          font: fontBold,
+          color: textDark,
+        });
+        cursorY = ry;
+      }
+
+      // Section label: JADWAL US PRAKTIK
+      cursorY -= 12.5;
+      page.drawText('JADWAL US PRAKTIK', {
+        x: tblX - 2,
+        y: cursorY,
+        size: 8.8,
+        font: fontBold,
+        color: textDark,
+      });
+
+      // 4-Column Schedule Table: No. | Hari / Tanggal Pelaksanaan | Mata Pelajaran | Paraf Penguji
+      cursorY -= 4;
+      const wNo = 22;
+      const wHariTgl = 74;
+      const wParaf = 56;
+      const wMapel = tblW - wNo - wHariTgl - wParaf; // 117.64 pt
+      const cols = [
+        { lines: ['No.'], w: wNo },
+        { lines: ['Hari / Tanggal', 'Pelaksanaan'], w: wHariTgl },
+        { lines: ['Mata Pelajaran'], w: wMapel },
+        { lines: ['Paraf Penguji'], w: wParaf },
+      ];
+
+      const headerH = 24;
+      const headerBottomY = cursorY - headerH;
+      let cx = tblX;
+      for (const c of cols) {
+        page.drawRectangle({
+          x: cx,
+          y: headerBottomY,
+          width: c.w,
+          height: headerH,
+          borderWidth: 0.6,
+          borderColor,
+        });
+        if (c.lines.length === 1) {
+          const hdrTxt = truncateText(c.lines[0], fontBold, 8, c.w - 4);
+          const tw = fontBold.widthOfTextAtSize(hdrTxt, 8);
+          page.drawText(hdrTxt, {
+            x: cx + (c.w - tw) / 2,
+            y: headerBottomY + (headerH - 8) / 2 + 1.4,
+            size: 8,
+            font: fontBold,
+            color: textDark,
+          });
+        } else {
+          const l1 = truncateText(c.lines[0], fontBold, 7.6, c.w - 4);
+          const l2 = truncateText(c.lines[1], fontBold, 7.6, c.w - 4);
+          const w1 = fontBold.widthOfTextAtSize(l1, 7.6);
+          const w2 = fontBold.widthOfTextAtSize(l2, 7.6);
+          page.drawText(l1, {
+            x: cx + (c.w - w1) / 2,
+            y: headerBottomY + headerH - 10.2,
+            size: 7.6,
+            font: fontBold,
+            color: textDark,
+          });
+          page.drawText(l2, {
+            x: cx + (c.w - w2) / 2,
+            y: headerBottomY + 4.2,
+            size: 7.6,
+            font: fontBold,
+            color: textDark,
+          });
+        }
+        cx += c.w;
+      }
+      cursorY = headerBottomY;
+
+      // Reserve space for bottom-right signature block
+      const sigBlockReservedH = pengesahanLine ? 62 : 52;
+      const sigReservedTopY = boxY + 5 + sigBlockReservedH;
+      const availableTableH = Math.max(20, cursorY - sigReservedTopY);
+      const count = cleanSubjects.length;
+
+      if (count > 0) {
+        const rawRowH = availableTableH / count;
+        const rowH = Math.min(16, Math.max(10.2, rawRowH));
+        const maxFitRows = Math.max(1, Math.floor(availableTableH / rowH));
+        const visibleSubjects = cleanSubjects.slice(0, maxFitRows);
+        const rowFontSize = rowH < 12.5 ? 7 : 7.8;
+
+        for (let rIdx = 0; rIdx < visibleSubjects.length; rIdx++) {
+          const subjectName = visibleSubjects[rIdx];
+          const ry = cursorY - rowH;
+          const cells = [
+            { text: String(rIdx + 1), w: wNo, centered: true },
+            { text: '', w: wHariTgl, centered: true }, // Kosong per kelas punya jadwal berbeda
+            { text: subjectName, w: wMapel, centered: false },
+            { text: '', w: wParaf, centered: true }, // Kosong untuk paraf penguji
+          ];
+          let rx = tblX;
+          for (const cell of cells) {
+            page.drawRectangle({
+              x: rx,
+              y: ry,
+              width: cell.w,
+              height: rowH,
+              borderWidth: 0.48,
+              borderColor,
+            });
+            if (cell.text) {
+              const fitted = truncateText(cell.text, fontRegular, rowFontSize, cell.w - 6);
+              const tw = fontRegular.widthOfTextAtSize(fitted, rowFontSize);
+              page.drawText(fitted, {
+                x: cell.centered ? rx + (cell.w - tw) / 2 : rx + 4,
+                y: ry + (rowH - rowFontSize) / 2 + 1.2,
+                size: rowFontSize,
+                font: fontRegular,
+                color: textDark,
+              });
+            }
+            rx += cell.w;
+          }
+          cursorY = ry;
+        }
+      } else {
+        page.drawText('Daftar mata pelajaran praktik belum diatur.', {
+          x: tblX + 4,
+          y: cursorY - 12,
+          size: 7.5,
+          font: fontRegular,
+          color: rgb(0.45, 0.45, 0.5),
+        });
+      }
+
+      // Bottom-Right Pengesahan / Signature Block
+      const sigX = boxX + boxW - 116;
+      const sigMaxW = 108;
+      const sigBottomY = Math.max(boxY + 6, Math.min(boxY + 10, cursorY - sigBlockReservedH));
+
+      if (ttdImg) {
+        const ttdDims = ttdImg.scaleToFit(94, 34);
+        page.drawImage(ttdImg, {
+          x: sigX + 4,
+          y: sigBottomY + 23 - ttdDims.height / 2,
+          width: ttdDims.width,
+          height: ttdDims.height,
+        });
+      }
+
+      if (pengesahanLine) {
+        page.drawText(truncateText(pengesahanLine, fontRegular, baseFontSize, sigMaxW), {
+          x: sigX,
+          y: sigBottomY + 46,
+          size: baseFontSize,
+          font: fontRegular,
+          color: textDark,
+        });
+      }
+      page.drawText('Kepala Sekolah,', {
+        x: sigX,
+        y: sigBottomY + 37,
+        size: baseFontSize,
+        font: fontRegular,
+        color: textDark,
+      });
+
+      const kepsekText = truncateText(school.nama_kepsek || '-', fontBold, baseFontSize, sigMaxW);
+      const kepsekTextW = fontBold.widthOfTextAtSize(kepsekText, baseFontSize);
+      page.drawText(kepsekText, {
+        x: sigX,
+        y: sigBottomY + 10,
+        size: baseFontSize,
+        font: fontBold,
+        color: textDark,
+      });
+      page.drawLine({
+        start: { x: sigX, y: sigBottomY + 8.5 },
+        end: { x: sigX + kepsekTextW, y: sigBottomY + 8.5 },
+        thickness: 0.6,
+        color: textDark,
+      });
+
+      page.drawText(
+        truncateText(formatKepsekIdLabel(school.nip_kepsek, school.nuptk_kepsek), fontRegular, baseFontSize, sigMaxW),
+        {
+          x: sigX,
+          y: sigBottomY,
+          size: baseFontSize,
+          font: fontRegular,
+          color: textDark,
+        }
+      );
+    }
+  }
+
+  return pdfDoc.save();
+}
+
 export interface RoomLabelInfo {
   room: Room;
   classCounts: Array<{ kelas: string; count: number }>;

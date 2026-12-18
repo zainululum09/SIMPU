@@ -17,16 +17,20 @@ export const HelpGuideView: React.FC = () => {
 
   const mainMenus = [
     {
-      title: 'Ringkasan Dashboard',
-      desc: 'Menampilkan ringkasan event aktif, progres kelengkapan alur kerja, jumlah peserta/ruang, ekspor Excel data peserta, dan tombol Pintasan Lanjut.',
+      title: 'Master Siswa Tahunan',
+      desc: 'Impor Excel siswa cukup 1x per tahun ajaran (Kelas 7, 8, 9), atur status bawaan Santri/Reguler, kelola mutasi masuk/keluar, dan simpan pas foto (.zip nisn.jpg) agar semua event berikutnya cukup sinkronisasi.',
     },
     {
-      title: 'Import & Data Peserta',
-      desc: 'Unduh template Excel, impor massal (.xlsx/.xls), tambah peserta manual, edit data peserta, atau hapus satu maupun beberapa peserta sekaligus lewat kolom ceklis di kiri tabel. Tersedia juga unggah Pas Foto satuan maupun massal (.zip berformat nisn.jpg).',
+      title: 'Peserta Event Aktif',
+      desc: 'Tarik/sinkronkan peserta dari Master Siswa (ASAJ otomatis filter Kelas 9) atau impor Excel khusus event, edit peserta, serta hapus massal lewat ceklis kiri.',
     },
     {
       title: 'Rekap Skenario Ruang',
-      desc: 'Matriks sebaran peserta per ruang × kelas (Detail L/P dan Ringkas) yang dapat diunduh sebagai file Excel atau PDF A4 Landscape.',
+      desc: 'Matriks sebaran peserta per ruang x kelas (Detail L+P dan Ringkas) yang dapat diunduh sebagai file Excel atau PDF A4 Landscape.',
+    },
+    {
+      title: 'Kartu Ujian Praktik (A6)',
+      desc: 'Modul mandiri khusus Kelas 9 (ambil dari Master Siswa, Event DB, atau Excel), atur daftar mapel praktik bebas, lalu cetak kartu ukuran A6.',
     },
   ];
 
@@ -63,8 +67,8 @@ export const HelpGuideView: React.FC = () => {
     },
     {
       num: 7,
-      title: 'Cetak Dokumen & Berkas Panitia',
-      desc: 'Cetak Kartu Peserta (A6 atau ASAJ 10×7 cm berfoto), Label Soal & LJK (19×8,5 cm), Daftar Peserta, Daftar Hadir (per jam/semua/kosong), Nomor Meja, Denah Zigzag Bold, Berita Acara, LJK Exam Reader (20/40 soal dengan judul Event otomatis), serta Paket Lengkap (ZIP).',
+      title: 'Cetak Dokumen & Unduh Arsip (ZIP)',
+      desc: 'Cetak seluruh PDF (Kartu, Label, Daftar Hadir, Denah Zigzag, Berita Acara, LJK Exam Reader), atau klik Unduh Semua (.zip) untuk mendapatkan seluruh PDF sekaligus Excel Arsip 3 Sheet (Data Peserta, Skenario Detail L+P, Skenario Ringkas).',
     },
   ];
 
@@ -96,7 +100,7 @@ export const HelpGuideView: React.FC = () => {
           <h2 className="text-base font-bold text-slate-900">Menu Utama & Pengelolaan Peserta</h2>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {mainMenus.map((item) => (
             <div key={item.title} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-slate-900">
               <div className="text-sm font-bold text-indigo-900">{item.title}</div>
@@ -129,14 +133,14 @@ export const HelpGuideView: React.FC = () => {
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-slate-900">
             <div className="text-sm font-bold text-indigo-900">2. Paritas L/P &amp; Meja Sama JK</div>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
-              Untuk non-ASAJ, 1 meja berisi 2 peserta berjenis kelamin sama (L-L atau P-P). Jika total ruang ganjil, tepat 1 peserta menempati meja sendirian.
+              Untuk non-ASAJ, 1 meja berisi 2 peserta berjenis kelamin sama (L-L atau P-P). Jika total ruang ganjil, tepat 1 peserta menempati meja sendirian di barisan depan (Meja 01).
             </p>
             <div className="mt-3 space-y-1 font-mono-num text-xs">
-              <div className="rounded border border-sky-200 bg-sky-50 px-2.5 py-1 text-sky-900">Meja 01: L + L (Valid)</div>
-              <div className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-rose-900">Meja 02: P + P (Valid)</div>
               <div className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 font-semibold text-amber-900">
-                Meja 17: L + KOSONG (Ganjil)
+                Meja 01 (Depan): L + KOSONG (Ganjil)
               </div>
+              <div className="rounded border border-sky-200 bg-sky-50 px-2.5 py-1 text-sky-900">Meja 02: L + L (Valid)</div>
+              <div className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-rose-900">Meja 03: P + P (Valid)</div>
             </div>
           </div>
 
@@ -190,11 +194,11 @@ export const HelpGuideView: React.FC = () => {
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 text-slate-900">
           <div className="flex items-center gap-2 text-sm font-bold text-emerald-950">
             <ImageIcon className="h-4 w-4 text-emerald-700" />
-            Kelola Peserta &amp; Upload Pas Foto (Menu Utama)
+            Master Siswa, Mutasi &amp; Sinkronisasi Event
           </div>
           <p className="mt-2 text-xs leading-relaxed text-emerald-900/90">
-            Buka menu <span className="font-semibold text-emerald-950">Import &amp; Data Peserta</span> untuk mengimpor Excel, menambah/mengedit peserta secara manual, atau mencentang kotak di kolom kiri tabel untuk menghapus beberapa peserta sekaligus. Pas Foto dapat diunggah per siswa (nama file bebas) maupun massal lewat arsip{' '}
-            <span className="font-mono-num font-semibold text-emerald-950">.zip</span> bernama <span className="font-mono-num font-semibold text-emerald-950">nisn.jpg</span>.
+            Kelola data induk setahun sekali di menu <span className="font-semibold text-emerald-950">Master Siswa Tahunan</span>. Jika ada mutasi masuk/keluar di tengah semester, perbarui di Master lalu klik{' '}
+            <span className="font-semibold text-emerald-950">Sinkronkan dari Master</span> pada event berjalan—arsip event terdahulu tetap tersimpan aman sebagai snapshot tersendiri.
           </p>
         </div>
       </div>

@@ -2,7 +2,10 @@ import React from 'react';
 import { RotateCcw, Search, X } from 'lucide-react';
 import type { Student } from '../../shared/types';
 
-export function matchesStudentQuery(student: Student, rawQuery: string): boolean {
+export function matchesStudentQuery(
+  student: Pick<Student, 'nama' | 'kelas' | 'nisn' | 'nipd'> & { nomor_peserta?: string | null },
+  rawQuery: string
+): boolean {
   const q = rawQuery.trim().toLowerCase();
   if (!q) return true;
   return (

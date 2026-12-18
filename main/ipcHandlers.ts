@@ -139,6 +139,57 @@ export function registerIpcHandlers(service: ExamService): void {
       true
     );
   });
+  ipcMain.handle('excel:exportArsip', async (_e, eventId: number) => {
+    const ev = service.getEventById(eventId);
+    const safeJenis = ev?.jenis ?? 'Ujian';
+    const bytes = service.exportArchiveWorkbookExcel(eventId);
+    return saveBinaryWithDialog(
+      `Arsip_Data_dan_Skenario_${safeJenis}.xlsx`,
+      [{ name: 'Excel Workbook', extensions: ['xlsx'] }],
+      bytes,
+      true
+    );
+  });
+  ipcMain.handle('students:syncMaster', (_e, eventId: number) =>
+    service.syncEventStudentsFromMaster(eventId)
+  );
+
+  // Master Siswa Tahunan
+  ipcMain.handle('master:list', () => service.listMasterStudents());
+  ipcMain.handle('master:classes', () => service.listMasterClassesWithStats());
+  ipcMain.handle('master:toggleKhusus', (_e, kelas: string, isKhusus: boolean) => {
+    service.toggleMasterClassKhusus(kelas, isKhusus);
+    return true;
+  });
+  ipcMain.handle('master:create', (_e, input) => service.createMasterStudent(input));
+  ipcMain.handle('master:update', (_e, id: number, input) => service.updateMasterStudent(id, input));
+  ipcMain.handle('master:deleteMany', (_e, ids: number[]) => service.deleteMasterStudents(ids));
+  ipcMain.handle('master:clear', () => {
+    service.clearMasterStudents();
+    return true;
+  });
+  ipcMain.handle('master:excelPreview', (_e, base64Bytes: string, replaceExisting: boolean) => {
+    const buf = new Uint8Array(Buffer.from(base64Bytes, 'base64'));
+    return service.previewMasterExcel(buf, replaceExisting);
+  });
+  ipcMain.handle('master:excelCommit', (_e, rows, replaceExisting: boolean) =>
+    service.commitMasterExcelImport(rows, replaceExisting)
+  );
+  ipcMain.handle('master:photos', () => service.getMasterStudentPhotosMap());
+  ipcMain.handle(
+    'master:uploadPhoto',
+    (_e, studentId: number, filename: string, base64Data: string) =>
+      service.saveMasterStudentPhoto(studentId, filename, base64Data)
+  );
+  ipcMain.handle('master:deletePhoto', (_e, studentId: number) =>
+    service.deleteMasterStudentPhoto(studentId)
+  );
+  ipcMain.handle('master:uploadPhotoZip', (_e, zipBase64: string) =>
+    service.importMasterStudentPhotosZip(zipBase64)
+  );
+  ipcMain.handle('master:pullFromEvent', (_e, eventId: number, replaceExisting = true) =>
+    service.pullMasterFromEvent(eventId, replaceExisting)
+  );
 
   // Numbering
   ipcMain.handle(
@@ -315,6 +366,38 @@ export function registerIpcHandlers(service: ExamService): void {
     const bytes = await service.generatePanduanPdf();
     return Buffer.from(bytes).toString('base64');
   });
+
+  // Kartu Ujian Praktik (Kelas 9 standalone)
+  ipcMain.handle('praktik:getState', () => service.getPraktikState());
+  ipcMain.handle('praktik:saveConfig', (_e, input) => service.savePraktikConfig(input));
+  ipcMain.handle('praktik:excelTemplate', async () => {
+    const bytes = service.getTemplateExcel('ASAJ');
+    return saveBinaryWithDialog(
+      'Template_Peserta_Kelas9_Praktik.xlsx',
+      [{ name: 'Excel Workbook', extensions: ['xlsx'] }],
+      bytes,
+      true
+    );
+  });
+  ipcMain.handle('praktik:excelPreview', (_e, base64Bytes: string, replaceExisting: boolean) => {
+    const buf = new Uint8Array(Buffer.from(base64Bytes, 'base64'));
+    return service.previewPraktikExcel(buf, replaceExisting);
+  });
+  ipcMain.handle('praktik:excelCommit', (_e, rows, replaceExisting: boolean) =>
+    service.commitPraktikExcelImport(rows, replaceExisting)
+  );
+  ipcMain.handle('praktik:clearStudents', () => {
+    service.clearPraktikStudents();
+    return true;
+  });
+  ipcMain.handle('praktik:generateNumbers', (_e, config) => service.generatePraktikNumbers(config));
+  ipcMain.handle(
+    'pdf:kartuPraktik',
+    async (_e, options: { sourceType: 'event' | 'imported' | 'master'; eventId?: number; kelasFilter?: string }) => {
+      const bytes = await service.generateKartuPraktikPdfForModule(options);
+      return Buffer.from(bytes).toString('base64');
+    }
+  );
   ipcMain.handle(
     'pdf:bundleZip',
     async (_e, eventId: number, colorOpts?: { bgHeader?: string; bgAccent?: string }) => {

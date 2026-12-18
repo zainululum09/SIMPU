@@ -390,32 +390,18 @@ export function exportEventDataToExcel(
   return new Uint8Array(out);
 }
 
-/**
- * Export Skenario Pembagian Ruang matrix to Excel (.xlsx) with two sheets:
- * 1) Skenario Detail L-P (matching 00._Skenario_2)
- * 2) Skenario Ringkas (matching 00._Skenario_507bcb56)
- */
-export function exportSkenarioMatrixToExcel(
-  eventName: string,
-  title: string,
-  matrix: SkenarioMatrix
-): Uint8Array {
-  const wb = xlsxLib.utils.book_new();
+function buildSkenarioDetailWorksheet(title: string, matrix: SkenarioMatrix): XLSX.WorkSheet {
   const numClasses = matrix.classes.length;
   const numRooms = matrix.rows.length;
-
-  // ===== SHEET 1: DETAIL L / P =====
   const detailTotalCols = 1 + numClasses * 2 + 2;
   const detailRows: (string | number)[][] = [];
   const detailMerges: XLSX.Range[] = [];
 
-  // Row 0: Title
   const titleRowDetail = new Array<string | number>(detailTotalCols).fill('');
   titleRowDetail[0] = title;
   detailRows.push(titleRowDetail);
   detailMerges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: detailTotalCols - 1 } });
 
-  // Row 1: RUANG | KELAS | JUMLAH
   const hdr1 = new Array<string | number>(detailTotalCols).fill('');
   hdr1[0] = 'RUANG';
   if (numClasses > 0) {
@@ -430,7 +416,6 @@ export function exportSkenarioMatrixToExcel(
   });
   detailRows.push(hdr1);
 
-  // Row 2: Class names (each spanning 2 cols)
   const hdr2 = new Array<string | number>(detailTotalCols).fill('');
   matrix.classes.forEach((cls, idx) => {
     const col = 1 + idx * 2;
@@ -439,7 +424,6 @@ export function exportSkenarioMatrixToExcel(
   });
   detailRows.push(hdr2);
 
-  // Row 3: Class totals (each spanning 2 cols) + Grand Total
   const hdr3 = new Array<string | number>(detailTotalCols).fill('');
   matrix.classes.forEach((cls, idx) => {
     const col = 1 + idx * 2;
@@ -453,7 +437,6 @@ export function exportSkenarioMatrixToExcel(
   });
   detailRows.push(hdr3);
 
-  // Row 4: L | P headers
   const hdr4 = new Array<string | number>(detailTotalCols).fill('');
   matrix.classes.forEach((_, idx) => {
     const col = 1 + idx * 2;
@@ -466,7 +449,6 @@ export function exportSkenarioMatrixToExcel(
   });
   detailRows.push(hdr4);
 
-  // Row 5: Total L and Total P per class + Grand Total
   const hdr5 = new Array<string | number>(detailTotalCols).fill('');
   matrix.classes.forEach((cls, idx) => {
     const col = 1 + idx * 2;
@@ -480,7 +462,6 @@ export function exportSkenarioMatrixToExcel(
   });
   detailRows.push(hdr5);
 
-  // Room rows
   matrix.rows.forEach((row, rIdx) => {
     const r = new Array<string | number>(detailTotalCols).fill('');
     r[0] = row.roomCode;
@@ -513,9 +494,12 @@ export function exportSkenarioMatrixToExcel(
     { wch: 7 },
     { wch: 9 },
   ];
-  xlsxLib.utils.book_append_sheet(wb, wsDetail, 'Skenario Detail L-P');
+  return wsDetail;
+}
 
-  // ===== SHEET 2: RINGKAS PER KELAS =====
+function buildSkenarioRingkasWorksheet(title: string, matrix: SkenarioMatrix): XLSX.WorkSheet {
+  const numClasses = matrix.classes.length;
+  const numRooms = matrix.rows.length;
   const ringkasTotalCols = 1 + numClasses + 2;
   const ringkasRows: (string | number)[][] = [];
   const ringkasMerges: XLSX.Range[] = [];
@@ -598,10 +582,91 @@ export function exportSkenarioMatrixToExcel(
     { wch: 7 },
     { wch: 9 },
   ];
-  xlsxLib.utils.book_append_sheet(wb, wsRingkas, 'Skenario Ringkas');
+  return wsRingkas;
+}
+
+/**
+ * Export Skenario Pembagian Ruang matrix to Excel (.xlsx) with two sheets:
+ * 1) Skenario Detail L-P (matching 00._Skenario_2)
+ * 2) Skenario Ringkas (matching 00._Skenario_507bcb56)
+ */
+export function exportSkenarioMatrixToExcel(
+  eventName: string,
+  title: string,
+  matrix: SkenarioMatrix
+): Uint8Array {
+  const wb = xlsxLib.utils.book_new();
+  xlsxLib.utils.book_append_sheet(wb, buildSkenarioDetailWorksheet(title, matrix), 'Skenario Detail L-P');
+  xlsxLib.utils.book_append_sheet(wb, buildSkenarioRingkasWorksheet(title, matrix), 'Skenario Ringkas');
 
   const safeTitle = eventName.replace(/[^\w\s-]/g, '').slice(0, 28) || 'Event';
   wb.Props = { Title: `Skenario Pembagian Ruang ${safeTitle}` };
+
+  const out = xlsxLib.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  return new Uint8Array(out);
+}
+
+/**
+ * Export raw archive Excel workbook for "Unduh Semua" ZIP:
+ * 1) Data Peserta (No. | Nomor Peserta | NIPD | NISN | Nama Lengkap | JK | Rombel | Ruang)
+ * 2) Skenario Detail L+P
+ * 3) Skenario Ringkas
+ */
+export function exportArchiveWorkbookToExcel(params: {
+  eventName: string;
+  skenarioTitle: string;
+  students: Student[];
+  rooms: Room[];
+  assignments: Array<{ student_id: number; room_id: number; meja_no: number | null; kursi_no: number | null }>;
+  matrix: SkenarioMatrix;
+}): Uint8Array {
+  const { eventName, skenarioTitle, students, rooms, assignments, matrix } = params;
+  const wb = xlsxLib.utils.book_new();
+
+  const roomMap = new Map(rooms.map((r) => [r.id, r.nama]));
+  const assignMap = new Map(assignments.map((a) => [a.student_id, a]));
+
+  const sortedStudents = [...students].sort(
+    (a, b) =>
+      compareKelas(a.kelas, b.kelas) ||
+      a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' }) ||
+      a.id - b.id
+  );
+
+  const pesertaRows: (string | number)[][] = [
+    ['No.', 'Nomor Peserta', 'NIPD', 'NISN', 'Nama Lengkap', 'JK', 'Rombel', 'Ruang'],
+    ...sortedStudents.map((s, idx) => {
+      const a = assignMap.get(s.id);
+      return [
+        idx + 1,
+        s.nomor_peserta ?? '-',
+        s.nipd || '-',
+        s.nisn || '-',
+        s.nama,
+        s.jk,
+        s.kelas,
+        a ? (roomMap.get(a.room_id) ?? '-') : 'Belum Diatur',
+      ];
+    }),
+  ];
+  const wsPeserta = xlsxLib.utils.aoa_to_sheet(pesertaRows);
+  wsPeserta['!cols'] = [
+    { wch: 6 },
+    { wch: 20 },
+    { wch: 14 },
+    { wch: 15 },
+    { wch: 34 },
+    { wch: 6 },
+    { wch: 10 },
+    { wch: 16 },
+  ];
+
+  xlsxLib.utils.book_append_sheet(wb, wsPeserta, 'Data Peserta');
+  xlsxLib.utils.book_append_sheet(wb, buildSkenarioDetailWorksheet(skenarioTitle, matrix), 'Skenario Detail L+P');
+  xlsxLib.utils.book_append_sheet(wb, buildSkenarioRingkasWorksheet(skenarioTitle, matrix), 'Skenario Ringkas');
+
+  const safeTitle = eventName.replace(/[^\w\s-]/g, '').slice(0, 28) || 'Event';
+  wb.Props = { Title: `Arsip Data Peserta & Skenario ${safeTitle}` };
 
   const out = xlsxLib.write(wb, { type: 'buffer', bookType: 'xlsx' });
   return new Uint8Array(out);

@@ -251,6 +251,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
             type="button"
             disabled={students.length === 0 || busyDoc !== null}
             onClick={handleDownloadAllZip}
+            title="Berisi seluruh PDF dokumen panitia + Excel Arsip 3 Sheet (Data Peserta, Skenario Detail L+P, Skenario Ringkas)"
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 whitespace-nowrap"
           >
             {busyDoc === 'bundle-zip' ? (
@@ -258,16 +259,26 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
             ) : (
               <FileArchive className="h-4 w-4" />
             )}
-            {busyDoc === 'bundle-zip' ? 'Menyiapkan Semua PDF...' : 'Unduh Semua PDF (.zip)'}
+            {busyDoc === 'bundle-zip' ? 'Menyiapkan ZIP Arsip...' : 'Unduh Semua (PDF + Excel .zip)'}
+          </button>
+
+          <button
+            type="button"
+            disabled={students.length === 0}
+            onClick={() => api.exportArchiveExcel(event.id, event.jenis)}
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50 whitespace-nowrap"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            Unduh Excel Arsip (3 Sheet)
           </button>
 
           <button
             type="button"
             onClick={() => api.exportEventExcel(event.id)}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 whitespace-nowrap"
           >
-            <FileSpreadsheet className="h-4 w-4" />
-            Export Data Mentah Excel (.xlsx)
+            <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
+            Export Mentah Peserta (.xlsx)
           </button>
         </div>
       </div>

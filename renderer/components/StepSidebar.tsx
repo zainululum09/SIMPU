@@ -4,9 +4,11 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
+  Database,
   DatabaseBackup,
   HelpCircle,
   History,
+  IdCard,
   LayoutDashboard,
   Printer,
   School,
@@ -21,7 +23,9 @@ import type { ExamEvent, WizardStatus } from '../../shared/types';
 
 export type ActiveViewId =
   | 'dashboard'
+  | 'master'
   | 'skenario'
+  | 'praktik'
   | 'step1'
   | 'step2'
   | 'step3'
@@ -184,6 +188,19 @@ export const StepSidebar: React.FC<StepSidebarProps> = ({
 
         <button
           type="button"
+          onClick={() => onSelectView('master')}
+          className={`mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+            activeView === 'master'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+          }`}
+        >
+          <Database className="h-4 w-4 shrink-0" />
+          <span className="truncate">Master Siswa Tahunan</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => onSelectView('step2')}
           className={`mb-1 flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
             activeView === 'step2'
@@ -193,7 +210,7 @@ export const StepSidebar: React.FC<StepSidebarProps> = ({
         >
           <span className="flex min-w-0 items-center gap-3">
             <Users className="h-4 w-4 shrink-0" />
-            <span className="truncate">Import &amp; Data Peserta</span>
+            <span className="truncate">Peserta Event Aktif</span>
           </span>
           {wizard?.step2_students && (
             <CheckCircle2
@@ -207,7 +224,7 @@ export const StepSidebar: React.FC<StepSidebarProps> = ({
         <button
           type="button"
           onClick={() => onSelectView('skenario')}
-          className={`mb-3 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+          className={`mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
             activeView === 'skenario'
               ? 'bg-indigo-600 text-white shadow-xs'
               : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
@@ -215,6 +232,19 @@ export const StepSidebar: React.FC<StepSidebarProps> = ({
         >
           <Table2 className="h-4 w-4 shrink-0" />
           <span className="truncate">Rekap Skenario Ruang</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectView('praktik')}
+          className={`mb-3 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+            activeView === 'praktik'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+          }`}
+        >
+          <IdCard className="h-4 w-4 shrink-0" />
+          <span className="truncate">Kartu Ujian Praktik</span>
         </button>
 
         <div className="px-2 pb-1.5 pt-2 text-xs font-semibold text-slate-400">

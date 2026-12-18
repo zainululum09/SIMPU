@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Camera,
   CheckCircle2,
+  Database,
   Download,
   Edit3,
   FileArchive,
@@ -34,6 +35,7 @@ interface Step2ImportViewProps {
   onRefresh: () => Promise<void>;
   onGoToStep5: () => void;
   onGoToStep3: () => void;
+  onOpenMaster?: () => void;
 }
 
 async function normalizeImageFileToBase64(
@@ -75,6 +77,7 @@ export const Step2ImportView: React.FC<Step2ImportViewProps> = ({
   onRefresh,
   onGoToStep5,
   onGoToStep3,
+  onOpenMaster,
 }) => {
   const [replaceExisting, setReplaceExisting] = useState(true);
   const [preview, setPreview] = useState<ExcelPreviewResult | null>(null);
@@ -88,6 +91,9 @@ export const Step2ImportView: React.FC<Step2ImportViewProps> = ({
   const [genderFilter, setGenderFilter] = useState<'ALL' | 'L' | 'P'>('ALL');
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [confirmCommitOpen, setConfirmCommitOpen] = useState(false);
+  const [confirmSyncMasterOpen, setConfirmSyncMasterOpen] = useState(false);
+  const [masterCount, setMasterCount] = useState<number | null>(null);
+  const [masterGrade9Count, setMasterGrade9Count] = useState<number>(0);
 
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [confirmBulkDeleteOpen, setConfirmBulkDeleteOpen] = useState(false);
@@ -129,6 +135,23 @@ export const Step2ImportView: React.FC<Step2ImportViewProps> = ({
   useEffect(() => {
     loadPhotos();
   }, [loadPhotos]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .listMasterStudents()
+      .then((list) => {
+        if (cancelled) return;
+        setMasterCount(list.length);
+        setMasterGrade9Count(list.filter((s) => s.tingkat === 9).length);
+      })
+      .catch(() => {
+        if (!cancelled) setMasterCount(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [event.id]);
 
   const photoCount = useMemo(
     () => students.filter((s) => Boolean(photoMap[s.id] || s.foto_path)).length,
@@ -378,6 +401,39 @@ export const Step2ImportView: React.FC<Step2ImportViewProps> = ({
     }
   };
 
+  const executeSyncFromMaster = async () => {
+    setConfirmSyncMasterOpen(false);
+    setLoading(true);
+    setLoadingLabel(
+      isAsaj
+        ? 'Menyinkronkan siswa Kelas 9 dari Master Siswa...'
+        : 'Menyinkronkan siswa Kelas 7, 8, dan 9 dari Master Siswa...'
+    );
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await api.syncStudentsFromMaster(event.id);
+      setZipResult(null);
+      setSuccessMsg(
+        `Sinkronisasi Master Siswa selesai: +${res.addedCount} masuk, ${res.updatedCount} diperbarui, -${res.removedCount} keluar (total ${res.totalCount} peserta di event ini).`
+      );
+      await onRefresh();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Gagal menyinkronkan peserta dari Master Siswa.');
+    } finally {
+      setLoading(false);
+      setLoadingLabel(null);
+    }
+  };
+
+  const handleSyncMasterClick = () => {
+    if (students.length > 0) {
+      setConfirmSyncMasterOpen(true);
+    } else {
+      executeSyncFromMaster();
+    }
+  };
+
   const handleUploadSinglePhoto = async (
     student: Student,
     e: React.ChangeEvent<HTMLInputElement>
@@ -530,6 +586,53 @@ export const Step2ImportView: React.FC<Step2ImportViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Sync from Master Siswa Banner */}
+      <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-5 text-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-indigo-200 bg-white text-indigo-600">
+              <Database className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Tarik / Sinkronkan dari Master Siswa Tahunan
+                {masterCount !== null && (
+                  <span className="ml-2 font-mono-num text-xs font-semibold text-indigo-700">
+                    ({isAsaj ? `${masterGrade9Count} siswa Kelas 9 siap` : `${masterCount} siswa terdaftar`})
+                  </span>
+                )}
+              </h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                {isAsaj
+                  ? 'Event ASAJ otomatis menyaring siswa Tingkat 9 saja dari Master Siswa (beserta pas foto). Nomor peserta siswa lama tetap dipertahankan.'
+                  : 'Tarik seluruh siswa Kelas 7, 8, dan 9 beserta status Santri & pas foto dari Master Siswa. Perubahan mutasi masuk/keluar diperbarui otomatis ke snapshot event ini.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onOpenMaster && (
+              <button
+                type="button"
+                onClick={onOpenMaster}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+              >
+                Kelola Master Siswa
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={loading || (isAsaj ? masterGrade9Count === 0 : masterCount === 0)}
+              onClick={handleSyncMasterClick}
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 whitespace-nowrap"
+            >
+              <Database className="h-3.5 w-3.5" />
+              {students.length > 0 ? 'Sinkronkan Mutasi dari Master' : 'Tarik Peserta dari Master'}
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Upload Excel Box */}
       <div className="rounded-xl border border-slate-200 bg-white p-6">
@@ -1206,6 +1309,15 @@ export const Step2ImportView: React.FC<Step2ImportViewProps> = ({
         confirmLabel="Ya, Hapus Semua"
         onConfirm={handleClearAll}
         onCancel={() => setConfirmClearOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={confirmSyncMasterOpen}
+        title="Sinkronkan Peserta dengan Master Siswa?"
+        message="Siswa baru di Master akan ditambahkan, siswa yang sudah dihapus dari Master (mutasi keluar) akan dihapus dari event ini, sementara nomor peserta siswa yang bertahan tetap terjaga."
+        confirmLabel="Ya, Sinkronkan"
+        onConfirm={executeSyncFromMaster}
+        onCancel={() => setConfirmSyncMasterOpen(false)}
       />
     </div>
   );

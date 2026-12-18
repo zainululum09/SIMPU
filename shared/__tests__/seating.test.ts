@@ -99,6 +99,8 @@ describe('Penempatan Meja Zigzag & Layout Dinamis (Modul 8)', () => {
     expect(plan.hasSingleDesk).toBe(true);
     const singleDesks = plan.desks.filter((d) => d.isSingleOccupant);
     expect(singleDesks).toHaveLength(1);
+    expect(singleDesks[0].row).toBe(1);
+    expect(singleDesks[0].mejaNo).toBe(1);
     expect(singleDesks[0].seats[1].isEmptySeat).toBe(true);
   });
 

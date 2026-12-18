@@ -24,6 +24,8 @@ import { ActivityLogsView } from './components/ActivityLogsView';
 import { BackupRestoreView } from './components/BackupRestoreView';
 import { DashboardView } from './components/DashboardView';
 import { HelpGuideView } from './components/HelpGuideView';
+import { MasterStudentsView } from './components/MasterStudentsView';
+import { PraktikCardView } from './components/PraktikCardView';
 import { RekapSkenarioView } from './components/RekapSkenarioView';
 import { SchoolSettingsView } from './components/SchoolSettingsView';
 import { ActiveViewId, StepSidebar } from './components/StepSidebar';
@@ -139,9 +141,11 @@ export function App() {
 
   const viewTitleMap: Record<ActiveViewId, string> = {
     dashboard: 'Ringkasan Dashboard',
+    master: 'Menu Utama / Master Siswa Tahunan',
     skenario: 'Rekap Skenario Pembagian Ruang',
+    praktik: 'Menu Utama / Kartu Ujian Praktik (Kelas 9 • A6)',
     step1: 'Langkah 1 / Event Ujian',
-    step2: 'Menu Utama / Import & Data Peserta',
+    step2: 'Menu Utama / Peserta Event Aktif',
     step3: 'Langkah 2 / Nomor Peserta',
     step4: 'Langkah 3 / Ruangan & Kapasitas',
     step5: 'Langkah 4 / Reguler & Santri',
@@ -282,6 +286,13 @@ export function App() {
             />
           )}
 
+          {activeView === 'master' && (
+            <MasterStudentsView
+              events={events}
+              onRefreshApp={() => refreshAll()}
+            />
+          )}
+
           {activeView === 'skenario' && (
             <RekapSkenarioView
               event={activeEvent}
@@ -292,6 +303,10 @@ export function App() {
               onRefresh={refreshAll}
               onGoToStep6={() => setActiveView('step6')}
             />
+          )}
+
+          {activeView === 'praktik' && (
+            <PraktikCardView activeEventId={activeEventId} school={school} />
           )}
 
           {activeView === 'step1' && (
@@ -311,6 +326,7 @@ export function App() {
               onRefresh={() => refreshAll(activeEvent.id)}
               onGoToStep5={() => setActiveView('step5')}
               onGoToStep3={() => setActiveView('step3')}
+              onOpenMaster={() => setActiveView('master')}
             />
           )}
 
