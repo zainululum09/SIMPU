@@ -159,6 +159,9 @@ export function registerIpcHandlers(service: ExamService): void {
   ipcMain.handle('rooms:batchCreate', (_e, eventId: number, count: number, cap: number) =>
     service.batchCreateRooms(eventId, count, cap)
   );
+  ipcMain.handle('rooms:generateFromClasses', (_e, eventId: number, mappings) =>
+    service.generateRoomsFromClassMapping(eventId, mappings)
+  );
   ipcMain.handle('rooms:update', (_e, id: number, input) => service.updateRoom(id, input));
   ipcMain.handle('rooms:delete', (_e, id: number) => {
     service.deleteRoom(id);

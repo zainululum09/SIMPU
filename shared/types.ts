@@ -54,6 +54,13 @@ export interface Room {
   layout_cols: number | null;
 }
 
+export interface RoomClassMappingInput {
+  urutan: number;
+  nama?: string;
+  classes: string[];
+  kapasitas?: number;
+}
+
 export interface RoomAssignment {
   id: number;
   event_id: number;

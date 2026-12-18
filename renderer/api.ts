@@ -9,6 +9,7 @@ import type {
   ExcelPreviewResult,
   HariUjian,
   Room,
+  RoomClassMappingInput,
   RoomSeatingPlan,
   Schedule,
   ScheduleExcelImportRow,
@@ -389,6 +390,17 @@ export const api = {
       : httpJson(`/api/events/${eventId}/rooms/batch`, {
           method: 'POST',
           body: JSON.stringify({ count, defaultCapacity }),
+        });
+  },
+  generateRoomsFromClasses(
+    eventId: number,
+    mappings: RoomClassMappingInput[]
+  ): Promise<Room[]> {
+    return isElectron()
+      ? window.electronAPI!.invoke('rooms:generateFromClasses', eventId, mappings)
+      : httpJson(`/api/events/${eventId}/rooms/from-classes`, {
+          method: 'POST',
+          body: JSON.stringify({ mappings }),
         });
   },
   updateRoom(id: number, input: Partial<Room>): Promise<Room> {

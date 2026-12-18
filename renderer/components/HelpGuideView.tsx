@@ -44,7 +44,7 @@ export const HelpGuideView: React.FC = () => {
     {
       num: 3,
       title: 'Atur Ruangan & Kapasitas',
-      desc: 'Tambahkan ruang ujian dengan kapasitas sesuai kebutuhan ruangan. Pastikan total kapasitas seluruh ruangan >= jumlah peserta aktif.',
+      desc: 'Gunakan pemetaan otomatis Kelas ↔ Ruang untuk langsung mengambil kapasitas dari jumlah siswa tiap kelas hasil import (lalu tetap bebas diubah kapan saja), atau tambah ruangan secara manual.',
     },
     {
       num: 4,

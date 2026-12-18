@@ -46,6 +46,7 @@ import {
   Room,
   RoomAssignment,
   RoomClassBreakdown,
+  RoomClassMappingInput,
   RoomDistributionReport,
   RoomSeatingPlan,
   Schedule,
@@ -1160,23 +1161,83 @@ export class ExamService {
   public createRoom(eventId: number, input: { nama: string; kapasitas: number; urutan?: number }): Room {
     const rooms = this.listRooms(eventId);
     const nextUrutan = input.urutan ?? (rooms.length > 0 ? Math.max(...rooms.map((r) => r.urutan)) + 1 : 1);
+    const cap = Math.max(1, Math.floor(input.kapasitas));
     const info = this.db
       .prepare('INSERT INTO rooms (event_id, nama, kapasitas, urutan) VALUES (?, ?, ?, ?)')
-      .run(eventId, input.nama.trim(), Math.max(2, Math.floor(input.kapasitas)), nextUrutan);
-    this.examDb.logActivity(eventId, 'TAMBAH_RUANG', `Menambah ruangan ${input.nama.trim()} (kapasitas ${input.kapasitas})`);
+      .run(eventId, input.nama.trim(), cap, nextUrutan);
+    this.examDb.logActivity(eventId, 'TAMBAH_RUANG', `Menambah ruangan ${input.nama.trim()} (kapasitas ${cap})`);
     return this.db.prepare('SELECT * FROM rooms WHERE id = ?').get(Number(info.lastInsertRowid)) as Room;
   }
 
   public batchCreateRooms(eventId: number, count: number, defaultCapacity: number): Room[] {
     const existing = this.listRooms(eventId);
     const startIdx = existing.length + 1;
+    const cap = Math.max(1, Math.floor(defaultCapacity));
     const tx = this.db.transaction(() => {
       const stmt = this.db.prepare('INSERT INTO rooms (event_id, nama, kapasitas, urutan) VALUES (?, ?, ?, ?)');
       for (let i = 0; i < count; i++) {
         const num = startIdx + i;
-        stmt.run(eventId, `Ruang ${String(num).padStart(2, '0')}`, Math.max(2, Math.floor(defaultCapacity)), num);
+        stmt.run(eventId, `Ruang ${String(num).padStart(2, '0')}`, cap, num);
       }
-      this.examDb.logActivity(eventId, 'TAMBAH_RUANG_MASAL', `Menambah ${count} ruangan sekaligus (kapasitas ${defaultCapacity})`);
+      this.examDb.logActivity(eventId, 'TAMBAH_RUANG_MASAL', `Menambah ${count} ruangan sekaligus (kapasitas ${cap})`);
+    });
+    tx();
+    return this.listRooms(eventId);
+  }
+
+  public generateRoomsFromClassMapping(
+    eventId: number,
+    mappings: RoomClassMappingInput[]
+  ): Room[] {
+    const ev = this.getEventById(eventId);
+    if (!ev) throw new Error('Event tidak ditemukan.');
+
+    const rows = this.db
+      .prepare('SELECT kelas, COUNT(*) as cnt FROM students WHERE event_id = ? GROUP BY kelas')
+      .all(eventId) as Array<{ kelas: string; cnt: number }>;
+    const countMap = new Map<string, number>(rows.map((r) => [r.kelas, r.cnt]));
+
+    const normalized = mappings
+      .map((m) => {
+        const urutan = Math.max(1, Math.floor(Number(m.urutan) || 1));
+        const classes = Array.from(
+          new Set((m.classes ?? []).map((c) => c.trim()).filter(Boolean))
+        );
+        const classSum = classes.reduce((sum, k) => sum + (countMap.get(k) ?? 0), 0);
+        const explicitCap =
+          m.kapasitas !== undefined && Number.isFinite(Number(m.kapasitas)) && Number(m.kapasitas) >= 1
+            ? Math.floor(Number(m.kapasitas))
+            : undefined;
+
+        if (classes.length === 0 && explicitCap === undefined) {
+          return null;
+        }
+        const kapasitas = Math.max(1, explicitCap ?? classSum);
+        const nama = (m.nama ?? '').trim() || `Ruang ${String(urutan).padStart(2, '0')}`;
+        return { urutan, nama, classes, kapasitas };
+      })
+      .filter((x): x is { urutan: number; nama: string; classes: string[]; kapasitas: number } => x !== null)
+      .sort((a, b) => a.urutan - b.urutan);
+
+    if (normalized.length === 0) {
+      throw new Error('Pilih minimal 1 pemetaan kelas menjadi ruangan.');
+    }
+
+    const tx = this.db.transaction(() => {
+      this.db.prepare('DELETE FROM room_assignments WHERE event_id = ?').run(eventId);
+      this.db.prepare('DELETE FROM rooms WHERE event_id = ?').run(eventId);
+      const stmt = this.db.prepare(
+        'INSERT INTO rooms (event_id, nama, kapasitas, urutan) VALUES (?, ?, ?, ?)'
+      );
+      for (const item of normalized) {
+        stmt.run(eventId, item.nama, item.kapasitas, item.urutan);
+      }
+      const totalMappedClasses = normalized.reduce((sum, item) => sum + item.classes.length, 0);
+      this.examDb.logActivity(
+        eventId,
+        'BUAT_RUANG_DARI_KELAS',
+        `Membuat ${normalized.length} ruangan dari pemetaan ${totalMappedClasses} kelas (kapasitas otomatis dari jumlah siswa)`
+      );
     });
     tx();
     return this.listRooms(eventId);
@@ -1192,7 +1253,7 @@ export class ExamService {
       .prepare('UPDATE rooms SET nama = ?, kapasitas = ?, urutan = ?, layout_rows = ?, layout_cols = ? WHERE id = ?')
       .run(
         input.nama?.trim() ?? cur.nama,
-        input.kapasitas !== undefined ? Math.max(2, Math.floor(input.kapasitas)) : cur.kapasitas,
+        input.kapasitas !== undefined ? Math.max(1, Math.floor(input.kapasitas)) : cur.kapasitas,
         input.urutan ?? cur.urutan,
         input.layout_rows !== undefined ? input.layout_rows : cur.layout_rows,
         input.layout_cols !== undefined ? input.layout_cols : cur.layout_cols,

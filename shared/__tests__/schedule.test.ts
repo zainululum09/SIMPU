@@ -715,6 +715,49 @@ describe('Schedule & Subject Class Applicability', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('generates rooms automatically from imported class counts and keeps capacities editable', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'simpu-room-map-'));
+    const examDb = new ExamDatabase(tmpDir);
+    try {
+      const svc = new ExamService(examDb);
+      const ev = svc.createEvent({
+        nama: 'ASTS Pemetaan Ruang',
+        jenis: 'ASTS',
+        tahun_ajaran: '2026/2027',
+        semester: 'Ganjil',
+        tanggal_mulai: '2026-09-21',
+        tanggal_selesai: '2026-09-25',
+      });
+
+      // 7A = 3 siswa, 7B = 2 siswa, 8A = 4 siswa
+      for (let i = 1; i <= 3; i++) {
+        svc.createStudent(ev.id, { nama: `Siswa 7A-${i}`, kelas: '7A', jk: i % 2 === 0 ? 'P' : 'L' });
+      }
+      for (let i = 1; i <= 2; i++) {
+        svc.createStudent(ev.id, { nama: `Siswa 7B-${i}`, kelas: '7B', jk: 'P' });
+      }
+      for (let i = 1; i <= 4; i++) {
+        svc.createStudent(ev.id, { nama: `Siswa 8A-${i}`, kelas: '8A', jk: 'L' });
+      }
+
+      // Map 8A -> Ruang 01 (auto capacity = 4), 7A + 7B combined -> Ruang 02 (auto capacity = 5)
+      const rooms = svc.generateRoomsFromClassMapping(ev.id, [
+        { urutan: 1, nama: 'Ruang 01', classes: ['8A'] },
+        { urutan: 2, nama: 'Ruang 02', classes: ['7A', '7B'] },
+      ]);
+      expect(rooms.length).toBe(2);
+      expect(rooms[0]).toMatchObject({ nama: 'Ruang 01', urutan: 1, kapasitas: 4 });
+      expect(rooms[1]).toMatchObject({ nama: 'Ruang 02', urutan: 2, kapasitas: 5 });
+
+      // Capacity remains unlocked and freely editable afterward
+      const updatedRoom = svc.updateRoom(rooms[0].id, { kapasitas: 10 });
+      expect(updatedRoom.kapasitas).toBe(10);
+    } finally {
+      examDb.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
 
 

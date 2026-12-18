@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -250,6 +251,14 @@ async function startServer() {
   app.post('/api/events/:id/rooms/batch', (req, res) => {
     const { count, defaultCapacity } = req.body;
     res.json(service.batchCreateRooms(Number(req.params.id), Number(count), Number(defaultCapacity)));
+  });
+  app.post('/api/events/:id/rooms/from-classes', (req, res) => {
+    try {
+      const mappings = Array.isArray(req.body?.mappings) ? req.body.mappings : [];
+      res.json(service.generateRoomsFromClassMapping(Number(req.params.id), mappings));
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
   });
   app.put('/api/rooms/:id', (req, res) => {
     res.json(service.updateRoom(Number(req.params.id), req.body));
@@ -578,7 +587,8 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  const PORT = 3000;
+  const parsedPort = Number(process.env.PORT);
+  const PORT = Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 3000;
   const httpServer = app.listen(PORT, '0.0.0.0', () => {
     console.log(`SIMPU Server running on http://localhost:${PORT}`);
   });
