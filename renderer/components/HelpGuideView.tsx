@@ -15,46 +15,56 @@ export const HelpGuideView: React.FC = () => {
     }
   };
 
+  const mainMenus = [
+    {
+      title: 'Ringkasan Dashboard',
+      desc: 'Menampilkan ringkasan event aktif, progres kelengkapan alur kerja, jumlah peserta/ruang, ekspor Excel data peserta, dan tombol Pintasan Lanjut.',
+    },
+    {
+      title: 'Import & Data Peserta',
+      desc: 'Unduh template Excel, impor massal (.xlsx/.xls), tambah peserta manual, edit data peserta, atau hapus satu maupun beberapa peserta sekaligus lewat kolom ceklis di kiri tabel. Tersedia juga unggah Pas Foto satuan maupun massal (.zip berformat nisn.jpg).',
+    },
+    {
+      title: 'Rekap Skenario Ruang',
+      desc: 'Matriks sebaran peserta per ruang × kelas (Detail L/P dan Ringkas) yang dapat diunduh sebagai file Excel atau PDF A4 Landscape.',
+    },
+  ];
+
   const steps = [
     {
       num: 1,
       title: 'Buat / Pilih Event Ujian',
-      desc: 'Tentukan jenis ujian (ASTS, ASAS, ASAJ, ASAT), tahun ajaran, dan rentang tanggal. Event ASAJ otomatis membatasi peserta hanya tingkat 9 dan mengaktifkan aturan khusus ASAJ.',
+      desc: 'Tentukan jenis ujian (ASTS, ASAS, ASAJ, ASAT), tahun ajaran, semester, dan rentang tanggal. Event ASAJ otomatis membatasi peserta hanya tingkat 9 dan mengaktifkan aturan 1 meja 1 peserta.',
     },
     {
       num: 2,
-      title: 'Import Peserta & Pas Foto (Opsional)',
-      desc: 'Unduh template Excel yang memuat kolom Nomor, Nomor Peserta (opsional), NISN, NIPD, NAMA PESERTA, JK, KELAS, Tempat Lahir, dan Tanggal Lahir. Tersedia unggah Pas Foto per siswa (nama file bebas) maupun unggah massal .zip (nama file wajib nisn.jpg).',
-    },
-    {
-      num: 3,
       title: 'Generate / Periksa Nomor Peserta',
       desc: 'Untuk ASTS/ASAS/ASAT menghasilkan 4 digit ([Tingkat][001..]). Khusus ASAJ menghasilkan pola 02-13-0207-001-8 dengan kode wilayah/sekolah yang dapat disesuaikan serta kode unik menurun berulang (8,7,6,5,4,3,2,1,9).',
     },
     {
-      num: 4,
+      num: 3,
       title: 'Atur Ruangan & Kapasitas',
       desc: 'Tambahkan ruang ujian dengan kapasitas sesuai kebutuhan ruangan. Pastikan total kapasitas seluruh ruangan >= jumlah peserta aktif.',
     },
     {
-      num: 5,
-      title: 'Tandai Kelompok Santri (Opsional)',
+      num: 4,
+      title: 'Atur Reguler & Santri (Opsional)',
       desc: 'Aktifkan sakelar Santri untuk kelas tertentu jika ingin dipisahkan dari Reguler pada event ASTS/ASAS/ASAT. Kelompok Santri hanya digabung dengan sesama Santri dari tingkat berbeda.',
     },
     {
-      num: 6,
-      title: 'Proses Distribusi & Denah Meja',
+      num: 5,
+      title: 'Distribusi & Denah Ruang',
       desc: 'ASTS/ASAS/ASAT: memasangkan tepat 2 kelas berbeda tingkat per ruangan (round-robin, L-L & P-P). Khusus ASAJ: peserta dibagi berurutan Nomor Peserta dengan aturan 1 meja untuk 1 peserta.',
     },
     {
-      num: 7,
+      num: 6,
       title: 'Atur Jam Ujian, Mapel & Jadwal',
       desc: 'Tetapkan jam mulai ke-1, ke-2, ke-3 serta durasi menit default, lalu atur daftar Mata Pelajaran & tanggal ujian. Jika tanggal/hari diubah di satu sesi, sesi lain di hari yang sama dapat mengikuti.',
     },
     {
-      num: 8,
-      title: 'Cetak Kartu, Label & Berkas PDF',
-      desc: 'Cetak Kartu Peserta A6 (umum) atau Kartu Peserta ASAJ 10×7 cm dua sisi dengan Pas Foto 2×3 cm & Tahun Ajaran, Nomor Meja ASAJ (10×7 cm tanpa Jadwal), Label Soal & LJK (19×8,5 cm warna kustom), Daftar Peserta/Hadir, serta Denah huruf Bold.',
+      num: 7,
+      title: 'Cetak Dokumen & Berkas Panitia',
+      desc: 'Cetak Kartu Peserta (A6 atau ASAJ 10×7 cm berfoto), Label Soal & LJK (19×8,5 cm), Daftar Peserta, Daftar Hadir (per jam/semua/kosong), Nomor Meja, Denah Zigzag Bold, Berita Acara, LJK Exam Reader (20/40 soal dengan judul Event otomatis), serta Paket Lengkap (ZIP).',
     },
   ];
 
@@ -79,11 +89,28 @@ export const HelpGuideView: React.FC = () => {
         </button>
       </div>
 
+      {/* Menu Utama Summary */}
+      <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <BookOpen className="h-5 w-5 text-indigo-600" />
+          <h2 className="text-base font-bold text-slate-900">Menu Utama & Pengelolaan Peserta</h2>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {mainMenus.map((item) => (
+            <div key={item.title} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-slate-900">
+              <div className="text-sm font-bold text-indigo-900">{item.title}</div>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Visual Diagram of Core Rules */}
       <div className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <BookOpen className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-base font-bold text-slate-900">Aturan Penempatan Ruang, Meja & Mode ASAJ</h2>
+          <h2 className="text-base font-bold text-slate-900">Aturan Penempatan Ruang, Meja, Mode ASAJ & LJK</h2>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -114,19 +141,19 @@ export const HelpGuideView: React.FC = () => {
           </div>
 
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 text-slate-900">
-            <div className="text-sm font-bold text-indigo-900">3. Aturan Khusus ASAJ</div>
+            <div className="text-sm font-bold text-indigo-900">3. Aturan Khusus ASAJ &amp; LJK</div>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
-              Distribusi ruangan mengikuti urutan Nomor Peserta (02-13-0207-001-8) dengan 1 meja untuk 1 peserta. Kartu Peserta &amp; Nomor Meja ASAJ berukuran 10×7 cm dengan Pas Foto 2×3 cm, sedangkan Daftar Peserta, Daftar Hadir, dan Denah Tempat Duduk (A4 Portrait berfoto) menggunakan format khusus ASAJ.
+              Distribusi ASAJ mengikuti urutan Nomor Peserta dengan 1 meja untuk 1 peserta. Di halaman cetak tersedia juga LJK Exam Reader (20 atau 40 soal PG + Uraian) dengan judul otomatis mengikuti Event aktif.
             </p>
             <div className="mt-3 space-y-1 font-mono-num text-xs">
               <div className="rounded border border-indigo-200 bg-white px-2.5 py-1 font-bold text-indigo-800">
                 02-13-0207-001-8 (1 Peserta)
               </div>
               <div className="rounded border border-indigo-200 bg-white px-2.5 py-1 font-bold text-indigo-800">
-                02-13-0207-002-7 (1 Peserta)
+                LJK PG: 20 (ASTS) / 40 Soal
               </div>
               <div className="rounded border border-indigo-200 bg-white px-2.5 py-1 text-slate-700">
-                ZIP Foto: nisn.jpg (contoh: 0115429114.jpg)
+                ZIP Foto: nisn.jpg
               </div>
             </div>
           </div>
@@ -145,38 +172,38 @@ export const HelpGuideView: React.FC = () => {
         </div>
       </div>
 
-      {/* Portable Windows & Photo Upload Tips */}
+      {/* Portable Windows, Seed/Backup & Photo Upload Tips */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
             <HardDrive className="h-4 w-4 text-indigo-600" />
-            Mode Portabel Windows &amp; Lokasi Database
+            Penyimpanan Data &amp; Backup Manual
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-600">
-            Versi Windows Portabel (<span className="font-mono-num font-semibold text-slate-900">.exe</span>) otomatis menyimpan folder{' '}
-            <span className="font-mono-num font-semibold text-indigo-700">SIMPU_Data</span> di direktori yang sama dengan file aplikasi. Di dalamnya tersimpan{' '}
-            <span className="font-mono-num text-slate-800">simpu_ujian.db</span>, folder foto siswa, dan arsip backup agar folder aplikasi bisa langsung dipindahkan atau disalin ke komputer panitia lain.
+            Versi Windows Portabel (<span className="font-mono-num font-semibold text-slate-900">.exe</span>) menyimpan folder{' '}
+            <span className="font-mono-num font-semibold text-indigo-700">SIMPU_Data</span> di direktori yang sama dengan aplikasi (berisi{' '}
+            <span className="font-mono-num text-slate-800">simpu_ujian.db</span>, foto siswa, kop sekolah, dan arsip cadangan). Data contoh awal hanya diisi satu kali saat pertama kali dibuka. Pencadangan dilakukan secara manual melalui tombol{' '}
+            <span className="font-semibold text-slate-800">Backup Sekarang (.db)</span> di menu Backup &amp; Restore Data.
           </p>
         </div>
 
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 text-slate-900">
           <div className="flex items-center gap-2 text-sm font-bold text-emerald-950">
             <ImageIcon className="h-4 w-4 text-emerald-700" />
-            Panduan Upload Pas Foto Siswa (Khusus ASAJ)
+            Kelola Peserta &amp; Upload Pas Foto (Menu Utama)
           </div>
           <p className="mt-2 text-xs leading-relaxed text-emerald-900/90">
-            Di Langkah 2, Anda dapat mengunggah foto per siswa langsung pada baris tabel dengan nama file bebas. Untuk unggah massal, siapkan arsip{' '}
-            <span className="font-mono-num font-semibold text-emerald-950">.zip</span> berisi foto dengan nama file wajib{' '}
-            <span className="font-mono-num font-semibold text-emerald-950">nisn.jpg</span> (misal <span className="font-mono-num">3148252490.jpg</span>).
+            Buka menu <span className="font-semibold text-emerald-950">Import &amp; Data Peserta</span> untuk mengimpor Excel, menambah/mengedit peserta secara manual, atau mencentang kotak di kolom kiri tabel untuk menghapus beberapa peserta sekaligus. Pas Foto dapat diunggah per siswa (nama file bebas) maupun massal lewat arsip{' '}
+            <span className="font-mono-num font-semibold text-emerald-950">.zip</span> bernama <span className="font-mono-num font-semibold text-emerald-950">nisn.jpg</span>.
           </p>
         </div>
       </div>
 
-      {/* 8 Step Guide */}
+      {/* 7 Step Guide */}
       <div className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <HelpCircle className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-base font-bold text-slate-900">Ringkasan Alur Kerja 8 Langkah</h2>
+          <h2 className="text-base font-bold text-slate-900">Ringkasan Alur Kerja 7 Langkah</h2>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">

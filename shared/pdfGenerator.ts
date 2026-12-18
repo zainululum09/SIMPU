@@ -4189,15 +4189,16 @@ export async function generatePanduanPanitiaPdf(): Promise<Uint8Array> {
   y -= 20;
 
   const steps: Array<[string, string]> = [
-    ['Langkah 1: Buat atau Pilih Event', 'Buat event ujian baru (ASTS, ASAS, ASAJ, atau ASAT) beserta tahun ajaran dan tanggal pelaksanaan. Setiap event menyimpan data terpisah. Khusus ASAJ hanya untuk Tingkat 9 dengan aturan distribusi & tempat duduk khusus.'],
-    ['Langkah 2: Import Peserta (Excel) & Pas Foto', 'Unduh template Excel yang memuat kolom Nomor, Nomor Peserta (opsional), NISN, NIPD, NAMA PESERTA, JK (L/P), KELAS, Tempat Lahir, dan Tanggal Lahir. Anda juga dapat mengunggah Pas Foto per siswa (nama file bebas) atau upload massal file ZIP berisi foto berformat nisn.jpg.'],
-    ['Langkah 3: Generate Nomor Peserta', 'Klik tombol Generate Nomor Peserta. Untuk ASTS/ASAS/ASAT menghasilkan 4 digit ([Tingkat][001..]), sedangkan khusus ASAJ menghasilkan format 02-13-0207-001-8 dengan kode wilayah/sekolah yang dapat diatur dan kode unik menurun berulang (8,7,6,5,4,3,2,1,9).'],
-    ['Langkah 4: Atur Ruangan & Kapasitas', 'Tambahkan ruangan ujian (Ruang 01, Ruang 02, dst). Kapasitas tiap ruangan boleh berbeda sesuai kondisi ruang sebenarnya.'],
-    ['Langkah 5: Atur Reguler & Santri (Opsional)', 'Tandai kelas tertentu sebagai kelompok Santri jika perlu dipisahkan dari Reguler. Pada event non-ASAJ, kelompok Santri hanya digabung dengan sesama Santri.'],
-    ['Langkah 6: Distribusi Peserta & Denah Ruang', 'Klik Proses Distribusi. Pada ASTS/ASAS/ASAT: sistem memasangkan 2 kelas beda tingkat dengan 2 peserta per meja & paritas L/P seimbang. Khusus ASAJ: distribusi berurutan sesuai Nomor Peserta dengan 1 meja untuk 1 peserta, serta tombol Terapkan ke Semua Ruangan untuk menyamakan layout denah.'],
-    ['Langkah 7: Atur Jadwal Ujian', 'Atur referensi jam mulai ke-1/2/3 dan durasi global, input mata pelajaran beserta aturan kelasnya, lalu susun jadwal per tanggal atau impor lewat Excel.'],
-    ['Langkah 8: Cetak Dokumen PDF', 'Unduh dan cetak Kartu Peserta (A6 untuk umum, atau format khusus ASAJ ukuran 10x7 cm dua sisi dengan Pas Foto 2x3 cm & Jadwal), Label Amplop Soal & LJK (19 x 8,5 cm warna kustom), Daftar Peserta, Daftar Hadir, Label Nomor Meja (ASAJ = 10x7 cm tanpa Jadwal), dan Denah Zigzag (Bold).'],
-    ['Mode Portable Windows & Backup', 'Database SQLite (simpu_ujian.db), folder uploads/photos, dan cadangan database tersimpan di folder SIMPU_Data satu direktori dengan file aplikasi (.exe). Gunakan tombol Backup Sekarang di menu Backup & Restore untuk mencadangkan atau memindahkan database secara manual.'],
+    ['Menu Utama: Ringkasan Dashboard & Rekap Skenario Ruang', 'Ringkasan Dashboard menampilkan status kelengkapan tiap tahap, jumlah peserta/ruang, ekspor data Excel, dan tombol pintasan kerja. Menu Rekap Skenario Ruang menyediakan matriks pembagian ruang x kelas (format Detail L/P dan Ringkas) yang dapat diunduh sebagai Excel atau PDF A4 Landscape.'],
+    ['Menu Utama: Import & Data Peserta (Excel, CRUD & Pas Foto)', 'Menu Import & Data Peserta berada di Menu Utama. Anda dapat mengunduh template Excel (Nomor, Nomor Peserta opsional, NISN, NIPD, NAMA PESERTA, JK, KELAS, Tempat Lahir, Tanggal Lahir), mengimpor file Excel, menambah peserta secara manual, mengedit data peserta, serta menghapus satu atau banyak peserta sekaligus melalui kotak centang di kolom kiri tabel. Tersedia juga unggah Pas Foto per siswa (nama file bebas) atau upload massal file ZIP berisi foto berformat nisn.jpg.'],
+    ['Alur Kerja 1: Buat atau Pilih Event', 'Buat event ujian baru (ASTS, ASAS, ASAJ, atau ASAT) beserta tahun ajaran, semester, dan tanggal pelaksanaan. Setiap event menyimpan data terpisah. Khusus ASAJ otomatis membatasi peserta Tingkat 9 dengan aturan 1 meja untuk 1 peserta.'],
+    ['Alur Kerja 2: Generate Nomor Peserta', 'Klik tombol Generate Nomor Peserta. Untuk ASTS/ASAS/ASAT menghasilkan 4 digit ([Tingkat][001..]), sedangkan khusus ASAJ menghasilkan format 02-13-0207-001-8 dengan kode wilayah/sekolah yang dapat diatur dan kode unik menurun berulang (8,7,6,5,4,3,2,1,9).'],
+    ['Alur Kerja 3: Atur Ruangan & Kapasitas', 'Tambahkan ruangan ujian (Ruang 01, Ruang 02, dst). Kapasitas tiap ruangan boleh berbeda sesuai kondisi ruang sebenarnya, selama total kapasitas >= jumlah peserta aktif.'],
+    ['Alur Kerja 4: Atur Reguler & Santri (Opsional)', 'Tandai kelas tertentu sebagai kelompok Santri jika perlu dipisahkan dari Reguler. Pada event non-ASAJ, kelompok Santri hanya digabung dengan sesama Santri beda tingkat.'],
+    ['Alur Kerja 5: Distribusi & Denah Ruang', 'Klik Proses Distribusi. Pada ASTS/ASAS/ASAT: sistem memasangkan 2 kelas beda tingkat dengan 2 peserta per meja & paritas L/P seimbang (L-L / P-P). Khusus ASAJ: distribusi berurutan sesuai Nomor Peserta dengan 1 meja untuk 1 peserta, serta tombol Terapkan ke Semua Ruangan untuk menyamakan layout denah.'],
+    ['Alur Kerja 6: Atur Jadwal Ujian', 'Atur referensi jam mulai ke-1/2/3 dan durasi global, input mata pelajaran beserta aturan kelasnya, lalu susun jadwal per tanggal atau impor lewat Excel.'],
+    ['Alur Kerja 7: Cetak Dokumen & Berkas PDF', 'Unduh dan cetak Kartu Peserta (A6 umum atau ASAJ 10x7 cm dua sisi dengan Pas Foto 2x3 cm), Label Amplop Soal & LJK (19 x 8,5 cm warna kustom), Daftar Peserta, Daftar Hadir (per hari/jam, semua sesi, atau kosong manual), Label Nomor Meja (ASAJ = 10x7 cm), Denah Zigzag (Bold), Berita Acara Penyelenggaraan Ujian, LJK Exam Reader (20 atau 40 soal Pilihan Ganda + Uraian dengan judul otomatis mengikuti Event aktif), serta Paket Lengkap (ZIP).'],
+    ['Data Awal, Mode Portable Windows & Backup Manual', 'Data contoh awal hanya diisikan satu kali saat aplikasi dijalankan pertama kali pada database kosong; jika semua event dihapus, aplikasi tidak mengisinya ulang saat dibuka kembali. Pada versi Windows Portabel (.exe), database (simpu_ujian.db), folder uploads/photos, dan file cadangan tersimpan di folder SIMPU_Data. Pencadangan dilakukan secara manual lewat tombol Backup Sekarang (.db) dan Restore di menu Backup & Restore Data.'],
   ];
 
   for (const [title, body] of steps) {
@@ -4231,6 +4232,10 @@ export async function generatePanduanPanitiaPdf(): Promise<Uint8Array> {
       }
     }
     if (line) {
+      if (y < 30) {
+        page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
+        y = A4_HEIGHT - 28;
+      }
       page.drawText(line, { x: margin + 8, y, size: 10, font: fontRegular, color: rgb(0.15, 0.18, 0.25) });
       y -= 18;
     }
