@@ -52,6 +52,7 @@ import {
   PraktikDataState,
   PraktikEventSourceInfo,
   PraktikImportedStudent,
+  PraktikSubjectItem,
   Room,
   RoomAssignment,
   RoomClassBreakdown,
@@ -78,6 +79,7 @@ import {
   generateAsajParticipantNumbers,
   generateParticipantNumbers,
   normalizeGender,
+  normalizePraktikSubjectItems,
   parseKelas,
   parseTargetKelas,
   validateKelasForEvent,
@@ -2806,131 +2808,6 @@ export class ExamService {
     );
     return new Uint8Array(zip.toBuffer());
   }
-
-  public createSkenarioPresetEvent(): ExamEvent {
-    const classSpecs: Array<{ kelas: string; tingkat: Tingkat; isKhusus: boolean; countL: number; countP: number }> = [
-      { kelas: '7A', tingkat: 7, isKhusus: false, countL: 24, countP: 16 },
-      { kelas: '7B', tingkat: 7, isKhusus: false, countL: 18, countP: 13 },
-      { kelas: '7C', tingkat: 7, isKhusus: false, countL: 19, countP: 11 },
-      { kelas: '7D', tingkat: 7, isKhusus: false, countL: 24, countP: 16 },
-      { kelas: '7E', tingkat: 7, isKhusus: false, countL: 24, countP: 15 },
-      { kelas: '7F', tingkat: 7, isKhusus: false, countL: 24, countP: 16 },
-      { kelas: '7G', tingkat: 7, isKhusus: false, countL: 24, countP: 16 },
-      { kelas: '7H', tingkat: 7, isKhusus: true, countL: 25, countP: 0 },
-      { kelas: '7I', tingkat: 7, isKhusus: true, countL: 12, countP: 14 },
-      { kelas: '8A', tingkat: 8, isKhusus: false, countL: 18, countP: 16 },
-      { kelas: '8B', tingkat: 8, isKhusus: false, countL: 17, countP: 16 },
-      { kelas: '8C', tingkat: 8, isKhusus: false, countL: 18, countP: 16 },
-      { kelas: '8D', tingkat: 8, isKhusus: false, countL: 18, countP: 14 },
-      { kelas: '8E', tingkat: 8, isKhusus: false, countL: 18, countP: 14 },
-      { kelas: '8F', tingkat: 8, isKhusus: false, countL: 18, countP: 14 },
-      { kelas: '8G', tingkat: 8, isKhusus: false, countL: 19, countP: 15 },
-      { kelas: '8H', tingkat: 8, isKhusus: true, countL: 21, countP: 26 },
-      { kelas: '9A', tingkat: 9, isKhusus: false, countL: 18, countP: 18 },
-      { kelas: '9B', tingkat: 9, isKhusus: false, countL: 16, countP: 18 },
-      { kelas: '9C', tingkat: 9, isKhusus: false, countL: 18, countP: 18 },
-      { kelas: '9D', tingkat: 9, isKhusus: false, countL: 18, countP: 18 },
-      { kelas: '9E', tingkat: 9, isKhusus: false, countL: 20, countP: 16 },
-      { kelas: '9F', tingkat: 9, isKhusus: false, countL: 20, countP: 16 },
-      { kelas: '9G', tingkat: 9, isKhusus: false, countL: 19, countP: 16 },
-      { kelas: '9H', tingkat: 9, isKhusus: true, countL: 30, countP: 10 },
-    ];
-
-    const roomCaps = [
-      34, 35, 34, 33, 32, 32, 35, 34, 36, 36,
-      36, 31, 36, 34, 34, 40, 31, 40, 38, 40,
-      39, 25, 26, 47, 40,
-    ];
-
-    const firstNamesL = [
-      'Ahmad', 'Bagas', 'Cahyo', 'Dimas', 'Eko', 'Fajar', 'Galih', 'Hendra',
-      'Irfan', 'Joko', 'Kurnia', 'Lukman', 'Maulana', 'Naufal', 'Omar', 'Pratama',
-      'Rafi', 'Satria', 'Taufik', 'Wahyu', 'Yusuf', 'Zaky',
-    ];
-    const firstNamesP = [
-      'Aisyah', 'Bunga', 'Citra', 'Dewi', 'Eka', 'Fitri', 'Gita', 'Hana',
-      'Indah', 'Jelita', 'Kartika', 'Lestari', 'Maya', 'Nadia', 'Putri', 'Rahma',
-      'Sari', 'Tiara', 'Umi', 'Vina', 'Wulan', 'Zahra',
-    ];
-    const lastNames = [
-      'Pratama', 'Saputra', 'Wijaya', 'Hidayat', 'Kusuma', 'Permana', 'Nugroho',
-      'Santoso', 'Ramadhan', 'Utami', 'Rahayu', 'Wibowo', 'Setiawan', 'Puspita',
-    ];
-
-    const eventId = this.db.transaction(() => {
-      const evInfo = this.db
-        .prepare(
-          `INSERT INTO events (nama, jenis, tahun_ajaran, semester, tanggal_mulai, tanggal_selesai, status, distribution_seed)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-        )
-        .run(
-          'Simulasi Skenario ASAS Ganjil (878 Peserta)',
-          'ASAS',
-          '2026/2027',
-          'Ganjil',
-          '2026-12-07',
-          '2026-12-11',
-          'Aktif',
-          202612
-        );
-      const newEventId = Number(evInfo.lastInsertRowid);
-
-      const insStu = this.db.prepare(
-        `INSERT INTO students (event_id, nomor_urut_excel, nisn, nipd, nama, jk, kelas, nomor_peserta, tingkat)
-         VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)`
-      );
-      const insCls = this.db.prepare(
-        'INSERT INTO class_settings (event_id, kelas, is_khusus) VALUES (?, ?, ?)'
-      );
-
-      let seq = 1;
-      for (const cfg of classSpecs) {
-        insCls.run(newEventId, cfg.kelas, cfg.isKhusus ? 1 : 0);
-        for (let i = 0; i < cfg.countL; i++) {
-          const fn = firstNamesL[(seq + i) % firstNamesL.length];
-          const ln = lastNames[(seq * 3 + i) % lastNames.length];
-          const nisn = `00${cfg.tingkat}${String(200000 + seq).slice(-7)}`;
-          const nipd = `${26 - (9 - cfg.tingkat)}${String(seq).padStart(4, '0')}`;
-          insStu.run(newEventId, seq, nisn, nipd, `${fn} ${ln} ${cfg.kelas}`, 'L', cfg.kelas, cfg.tingkat);
-          seq++;
-        }
-        for (let i = 0; i < cfg.countP; i++) {
-          const fn = firstNamesP[(seq + i) % firstNamesP.length];
-          const ln = lastNames[(seq * 5 + i) % lastNames.length];
-          const nisn = `00${cfg.tingkat}${String(200000 + seq).slice(-7)}`;
-          const nipd = `${26 - (9 - cfg.tingkat)}${String(seq).padStart(4, '0')}`;
-          insStu.run(newEventId, seq, nisn, nipd, `${fn} ${ln} ${cfg.kelas}`, 'P', cfg.kelas, cfg.tingkat);
-          seq++;
-        }
-      }
-
-      const allStudents = this.listStudents(newEventId);
-      const specialSet = new Set(classSpecs.filter((c) => c.isKhusus).map((c) => c.kelas));
-      const numbered = generateParticipantNumbers(allStudents, specialSet);
-      const updNum = this.db.prepare('UPDATE students SET nomor_peserta = ? WHERE id = ?');
-      for (const n of numbered) {
-        updNum.run(n.nomor_peserta, n.id);
-      }
-
-      const insRoom = this.db.prepare(
-        'INSERT INTO rooms (event_id, nama, kapasitas, urutan) VALUES (?, ?, ?, ?)'
-      );
-      roomCaps.forEach((cap, idx) => {
-        insRoom.run(newEventId, `Ruang ${String(idx + 1).padStart(2, '0')}`, cap, idx + 1);
-      });
-
-      return newEventId;
-    })();
-
-    this.executeDistribution(eventId, 202612, false);
-    this.examDb.logActivity(
-      eventId,
-      'SIMULASI_SKENARIO',
-      'Membuat simulasi skenario 878 peserta, 25 kelas (7H, 7I, 8H, 9H Santri), dan 25 ruangan.'
-    );
-    return this.getEventById(eventId)!;
-  }
-
   // ===================== KARTU UJIAN PRAKTIK (KELAS 9) =====================
 
   public static readonly DEFAULT_PRAKTIK_SUBJECTS: string[] = [
@@ -2949,11 +2826,16 @@ export class ExamService {
     const school = this.getSchoolSettings();
     const events = this.listEvents();
     const asajEvent = events.find((e) => e.jenis === 'ASAJ') ?? events[0];
+    const defaultItems: PraktikSubjectItem[] = ExamService.DEFAULT_PRAKTIK_SUBJECTS.map((nama) => ({
+      nama,
+      target: 'SEMUA',
+    }));
     return {
       tahunAjaran: asajEvent?.tahun_ajaran || '2025 - 2026',
       lokasiPengesahan: school.lokasi_pengesahan || 'Bogor',
       tanggalPengesahan: school.tanggal_pengesahan || new Date().toISOString().slice(0, 10),
       subjects: [...ExamService.DEFAULT_PRAKTIK_SUBJECTS],
+      subjectItems: defaultItems,
     };
   }
 
@@ -2965,9 +2847,12 @@ export class ExamService {
     if (!row?.value) return fallback;
     try {
       const parsed = JSON.parse(row.value) as Partial<PraktikConfig>;
-      const subjects = Array.isArray(parsed.subjects)
-        ? parsed.subjects.map((s) => String(s ?? '').trim()).filter(Boolean)
-        : fallback.subjects;
+      const rawItems = Array.isArray(parsed.subjectItems)
+        ? parsed.subjectItems
+        : Array.isArray(parsed.subjects)
+        ? parsed.subjects
+        : fallback.subjectItems;
+      const subjectItems = normalizePraktikSubjectItems(rawItems);
       return {
         tahunAjaran:
           typeof parsed.tahunAjaran === 'string' && parsed.tahunAjaran.trim()
@@ -2981,7 +2866,8 @@ export class ExamService {
           typeof parsed.tanggalPengesahan === 'string' && parsed.tanggalPengesahan.trim()
             ? parsed.tanggalPengesahan.trim()
             : fallback.tanggalPengesahan,
-        subjects,
+        subjects: subjectItems.map((i) => i.nama),
+        subjectItems,
       };
     } catch {
       return fallback;
@@ -2990,9 +2876,11 @@ export class ExamService {
 
   public savePraktikConfig(input: Partial<PraktikConfig>): PraktikConfig {
     const current = this.getPraktikConfig();
-    const subjects = Array.isArray(input.subjects)
-      ? input.subjects.map((s) => String(s ?? '').trim()).filter(Boolean)
-      : current.subjects;
+    const subjectItems: PraktikSubjectItem[] = Array.isArray(input.subjectItems)
+      ? normalizePraktikSubjectItems(input.subjectItems)
+      : Array.isArray(input.subjects)
+      ? normalizePraktikSubjectItems(input.subjects)
+      : (current.subjectItems ?? normalizePraktikSubjectItems(current.subjects));
 
     const next: PraktikConfig = {
       tahunAjaran:
@@ -3007,7 +2895,8 @@ export class ExamService {
         input.tanggalPengesahan !== undefined
           ? String(input.tanggalPengesahan ?? '').trim()
           : current.tanggalPengesahan,
-      subjects,
+      subjects: subjectItems.map((i) => i.nama),
+      subjectItems,
     };
 
     this.db
@@ -3166,13 +3055,33 @@ export class ExamService {
     kelasFilter?: string;
   }): Promise<Uint8Array> {
     const config = this.getPraktikConfig();
-    if (config.subjects.length === 0) {
+    const subjectItems = config.subjectItems ?? normalizePraktikSubjectItems(config.subjects);
+    if (subjectItems.length === 0) {
       throw new Error('Daftar mata pelajaran ujian praktik belum diatur.');
     }
 
-    let rawStudents: Array<Pick<Student, 'nama' | 'kelas' | 'nisn' | 'nipd' | 'nomor_peserta'>> = [];
+    let rawStudents: Array<
+      Pick<Student, 'nama' | 'kelas' | 'nisn' | 'nipd' | 'nomor_peserta'> & { isKhusus?: boolean }
+    > = [];
     if (options.sourceType === 'imported') {
-      rawStudents = this.listPraktikImportedStudents();
+      const masterKhusus = new Set(
+        this.listMasterStudents()
+          .filter((m) => m.is_khusus === 1)
+          .map((m) => m.kelas.trim().toUpperCase())
+      );
+      const classKhususRows = this.db
+        .prepare('SELECT DISTINCT UPPER(TRIM(kelas)) as k FROM class_settings WHERE is_khusus = 1')
+        .all() as Array<{ k: string }>;
+      for (const row of classKhususRows) masterKhusus.add(row.k);
+
+      rawStudents = this.listPraktikImportedStudents().map((s) => ({
+        nama: s.nama,
+        kelas: s.kelas,
+        nisn: s.nisn,
+        nipd: s.nipd,
+        nomor_peserta: s.nomor_peserta,
+        isKhusus: masterKhusus.has(s.kelas.trim().toUpperCase()),
+      }));
     } else if (options.sourceType === 'master') {
       const master9 = this.listMasterStudents().filter((s) => s.tingkat === 9);
       // Coba cocokan nomor_peserta dari event ASAJ (jika ada) berdasarkan NISN agar nomor ujian terisi otomatis
@@ -3191,13 +3100,28 @@ export class ExamService {
         nisn: m.nisn,
         nipd: m.nipd,
         nomor_peserta: (m.nisn && asajNumByNisn.get(m.nisn.trim())) || null,
+        isKhusus: m.is_khusus === 1,
       }));
     } else {
       const targetEventId = options.eventId ?? this.listPraktikEventSources()[0]?.eventId;
       if (!targetEventId) {
         throw new Error('Belum ada event di database yang memiliki peserta Kelas 9.');
       }
-      rawStudents = this.listStudents(targetEventId).filter((s) => s.tingkat === 9);
+      const specialSet = new Set(
+        this.listClassSettingsRaw(targetEventId)
+          .filter((c) => c.is_khusus === 1)
+          .map((c) => c.kelas.trim().toUpperCase())
+      );
+      rawStudents = this.listStudents(targetEventId)
+        .filter((s) => s.tingkat === 9)
+        .map((s) => ({
+          nama: s.nama,
+          kelas: s.kelas,
+          nisn: s.nisn,
+          nipd: s.nipd,
+          nomor_peserta: s.nomor_peserta,
+          isKhusus: specialSet.has(s.kelas.trim().toUpperCase()),
+        }));
     }
 
     const cleanKelas = (options.kelasFilter ?? '').trim().toUpperCase();
@@ -3223,14 +3147,15 @@ export class ExamService {
       tanggalPengesahan: config.tanggalPengesahan,
       school,
       students: sorted,
-      subjects: config.subjects,
+      subjects: subjectItems.map((i) => i.nama),
+      subjectItems,
       assets,
     });
 
     this.examDb.logActivity(
       options.sourceType === 'event' ? (options.eventId ?? null) : null,
       'CETAK_KARTU_PRAKTIK',
-      `Mencetak PDF Kartu Ujian Praktik A6 (${sorted.length} peserta Kelas 9, ${config.subjects.length} mapel)`
+      `Mencetak PDF Kartu Ujian Praktik A6 (${sorted.length} peserta Kelas 9, ${subjectItems.length} mapel)`
     );
 
     return bytes;

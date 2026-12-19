@@ -116,8 +116,8 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Langkah 3: Nomor Peserta Ujian</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Langkah 3: Nomor Peserta Ujian</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             {isAsaj ? (
               <>
                 Khusus ASAJ menghasilkan format{' '}
@@ -128,7 +128,7 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
               </>
             ) : (
               <>
-                Jika kolom <span className="font-semibold text-slate-800">Nomor Peserta</span> sudah diisi di Excel, Anda dapat langsung menggunakannya tanpa generate ulang, atau klik tombol di samping untuk membuat otomatis pola{' '}
+                Jika kolom <span className="font-semibold text-slate-800 dark:text-slate-200">Nomor Peserta</span> sudah diisi di Excel, Anda dapat langsung menggunakannya tanpa generate ulang, atau klik tombol di samping untuk membuat otomatis pola{' '}
                 <span className="font-mono-num font-semibold">[Tingkat][001..]</span>.
               </>
             )}
@@ -185,47 +185,47 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
       )}
 
       {isAsaj && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-5 text-slate-900">
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-5 text-slate-900 dark:text-slate-100">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Pengaturan Kode Nomor Peserta ASAJ</h2>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Pengaturan Kode Nomor Peserta ASAJ</h2>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 Pola: Kode Provinsi - Kode Kab/Kota - Kode Sekolah - Nomor Urut (3 digit) - Kode Unik (8,7,6,5,4,3,2,1,9 berulang)
               </p>
             </div>
-            <div className="rounded-lg border border-indigo-200 bg-white px-3.5 py-2 font-mono-num text-sm font-bold text-indigo-700">
+            <div className="rounded-lg border border-indigo-200 bg-white px-3.5 py-2 font-mono-num text-sm font-bold text-indigo-700 dark:bg-slate-900">
               {kodeProvinsi || '02'}-{kodeKabupaten || '13'}-{kodeSekolah || '0207'}-001-8
             </div>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Kode Provinsi</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Kode Provinsi</label>
               <input
                 type="text"
                 value={kodeProvinsi}
                 onChange={(e) => setKodeProvinsi(e.target.value)}
                 placeholder="02"
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Kode Kabupaten / Kota</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Kode Kabupaten / Kota</label>
               <input
                 type="text"
                 value={kodeKabupaten}
                 onChange={(e) => setKodeKabupaten(e.target.value)}
                 placeholder="13"
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Kode Sekolah</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Kode Sekolah</label>
               <input
                 type="text"
                 value={kodeSekolah}
                 onChange={(e) => setKodeSekolah(e.target.value)}
                 placeholder="0207"
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
@@ -241,12 +241,12 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
             .filter((n): n is string => Boolean(n && n.trim()))
             .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
           return (
-            <div key={lvl} className="rounded-xl border border-slate-200 bg-white p-5">
+            <div key={lvl} className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
               <div className="text-xs font-semibold text-indigo-700">Tingkat {lvl}</div>
-              <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900">
+              <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900 dark:text-slate-100">
                 {list.length} peserta
               </div>
-              <div className="mt-1 font-mono-num text-xs text-slate-500">
+              <div className="mt-1 font-mono-num text-xs text-slate-500 dark:text-slate-400">
                 {nums.length > 0
                   ? `Rentang: ${nums[0]} s/d ${nums[nums.length - 1]}`
                   : 'Belum ada nomor peserta'}
@@ -271,7 +271,7 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
             aria-label="Filter kelas"
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
             <option value="ALL">Semua Kelas ({uniqueClasses.length})</option>
             {uniqueClasses.map((k) => (
@@ -285,7 +285,7 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
             value={genderFilter}
             onChange={(e) => setGenderFilter(e.target.value as 'ALL' | 'L' | 'P')}
             aria-label="Filter jenis kelamin"
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
             <option value="ALL">Semua JK</option>
             <option value="L">Laki-laki (L)</option>
@@ -295,12 +295,12 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
       )}
 
       {/* Table */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <h2 className="text-base font-bold text-slate-900">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Daftar Nomor Peserta (<span className="font-mono-num">{visibleStudents.length}</span>)
           </h2>
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
             {['ALL', '7', '8', '9'].map((val) => (
               <button
                 key={val}
@@ -322,11 +322,11 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
         </div>
 
         {students.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">
+          <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
             Import peserta pada Langkah 2 terlebih dahulu sebelum mengatur nomor peserta.
           </div>
         ) : visibleStudents.length === 0 ? (
-          <div className="py-10 text-center text-sm text-slate-500">
+          <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
             <div>Tidak ada peserta yang cocok dengan pencarian atau filter yang dipilih.</div>
             <button
               type="button"
@@ -338,9 +338,9 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="mt-4 max-h-[420px] overflow-auto rounded-lg border border-slate-200">
+          <div className="mt-4 max-h-[420px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-slate-50 text-xs font-semibold text-slate-600">
+              <thead className="sticky top-0 bg-slate-50 text-xs font-semibold text-slate-600 dark:bg-slate-800/70 dark:text-slate-400">
                 <tr>
                   <th className="px-3 py-2.5">No</th>
                   <th className="px-3 py-2.5">Nomor Peserta</th>
@@ -350,23 +350,23 @@ export const Step3NumberingView: React.FC<Step3NumberingViewProps> = ({
                   <th className="px-3 py-2.5">NISN</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {visibleStudents.slice(0, 250).map((s, idx) => (
-                  <tr key={s.id} className="hover:bg-slate-50">
-                    <td className="px-3 py-2 font-mono-num text-xs text-slate-500">{idx + 1}</td>
+                  <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                    <td className="px-3 py-2 font-mono-num text-xs text-slate-500 dark:text-slate-400">{idx + 1}</td>
                     <td className="px-3 py-2 font-mono-num text-base font-bold text-indigo-700">
                       {s.nomor_peserta ?? <span className="text-xs font-normal text-amber-600">Belum ada</span>}
                     </td>
-                    <td className="px-3 py-2 font-medium text-slate-900">{s.nama}</td>
+                    <td className="px-3 py-2 font-medium text-slate-900 dark:text-slate-100">{s.nama}</td>
                     <td className="px-3 py-2 font-mono-num">{s.kelas}</td>
                     <td className="px-3 py-2">{s.jk}</td>
-                    <td className="px-3 py-2 font-mono-num text-xs text-slate-600">{s.nisn}</td>
+                    <td className="px-3 py-2 font-mono-num text-xs text-slate-600 dark:text-slate-400">{s.nisn}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {visibleStudents.length > 250 && (
-              <div className="bg-slate-50 px-4 py-2 text-center text-xs text-slate-500">
+              <div className="bg-slate-50 px-4 py-2 text-center text-xs text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
                 Menampilkan 250 dari {visibleStudents.length} peserta yang cocok. Gunakan pencarian atau filter untuk melihat data spesifik.
               </div>
             )}

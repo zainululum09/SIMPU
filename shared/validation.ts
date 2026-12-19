@@ -346,3 +346,43 @@ export function formatRoomNameTwoDigits(roomName: string): string {
   return trimmed.replace(/\d+/g, (digits) => digits.padStart(2, '0'));
 }
 
+export function normalizePraktikSubjectTarget(raw: unknown): 'SEMUA' | 'REGULER' | 'SANTRI' {
+  const up = String(raw ?? '').trim().toUpperCase();
+  if (up === 'REGULER') return 'REGULER';
+  if (up === 'SANTRI' || up === 'KHUSUS') return 'SANTRI';
+  return 'SEMUA';
+}
+
+export function normalizePraktikSubjectItems(
+  input?: Array<string | { nama?: unknown; target?: unknown }>
+): Array<{ nama: string; target: 'SEMUA' | 'REGULER' | 'SANTRI' }> {
+  if (!Array.isArray(input)) return [];
+  const out: Array<{ nama: string; target: 'SEMUA' | 'REGULER' | 'SANTRI' }> = [];
+  for (const item of input) {
+    if (typeof item === 'string') {
+      const nama = item.trim();
+      if (nama) out.push({ nama, target: 'SEMUA' });
+    } else if (item && typeof item === 'object') {
+      const nama = String(item.nama ?? '').trim();
+      if (nama) {
+        out.push({ nama, target: normalizePraktikSubjectTarget(item.target) });
+      }
+    }
+  }
+  return out;
+}
+
+export function filterPraktikSubjectsForStudent(
+  items: Array<{ nama: string; target: 'SEMUA' | 'REGULER' | 'SANTRI' }>,
+  isKhusus: boolean
+): string[] {
+  return items
+    .filter((item) => {
+      if (item.target === 'SEMUA') return true;
+      if (item.target === 'REGULER') return !isKhusus;
+      if (item.target === 'SANTRI') return isKhusus;
+      return true;
+    })
+    .map((item) => item.nama.trim())
+    .filter(Boolean);
+}

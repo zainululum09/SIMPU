@@ -163,9 +163,9 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
 
   if (!event) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-900">
-        <h2 className="text-lg font-bold text-slate-900">Pilih atau Buat Event Terlebih Dahulu</h2>
-        <p className="mt-1 text-sm text-slate-600">
+      <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Pilih atau Buat Event Terlebih Dahulu</h2>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           Pengaturan mata pelajaran, target kelas, dan jadwal ujian tersimpan per event ujian.
         </p>
         {onGoToEvent && (
@@ -696,12 +696,12 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             {embeddedInWizard
               ? 'Langkah 7: Atur Jadwal Ujian'
               : 'Atur Jadwal Ujian'}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             {isAsaj
               ? 'Khusus ASAJ: atur referensi awal jam-ke, lalu tentukan waktu mulai dan durasi khusus per mata pelajaran/sesi (mis. 90 atau 120 menit, atau jam mulai yang berbeda).'
               : 'Atur referensi jam-ke & durasi seragam, daftar mata pelajaran & kelas berlakunya, lalu lengkapi tanggal pada detail jadwal atau import dari Excel.'}
@@ -734,23 +734,23 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
       {/* Global Time Reference Panel (Jam 1, Jam 2, Jam 3 & Duration) */}
       <form
         onSubmit={handleSaveTimingReference}
-        className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900"
+        className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-[220px] flex-1">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
               <Clock className="h-4 w-4 text-indigo-600" />
               {isAsaj
                 ? 'Referensi Awal Jam-Ke & Durasi Default (ASAJ)'
                 : 'Referensi Waktu Jam-Ke & Durasi Seragam'}
             </div>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               {isAsaj
                 ? 'Menjadi nilai bawaan saat menambah mapel/sesi baru. Waktu mulai dan durasi tetap bisa diubah per mapel/sesi.'
                 : 'Satu referensi waktu dan durasi untuk seluruh mata pelajaran di semua hari ujian.'}
             </p>
             {isAsaj && (
-              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={applyTimingToExisting}
@@ -764,37 +764,37 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
 
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700">Jam ke-1 Mulai</label>
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Jam ke-1 Mulai</label>
               <input
                 type="time"
                 value={jam1Mulai}
                 onChange={(e) => setJam1Mulai(e.target.value)}
-                className="mt-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900"
+                className="mt-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 required
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700">Jam ke-2 Mulai</label>
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Jam ke-2 Mulai</label>
               <input
                 type="time"
                 value={jam2Mulai}
                 onChange={(e) => setJam2Mulai(e.target.value)}
-                className="mt-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900"
+                className="mt-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 required
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700">Jam ke-3 Mulai</label>
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Jam ke-3 Mulai</label>
               <input
                 type="time"
                 value={jam3Mulai}
                 onChange={(e) => setJam3Mulai(e.target.value)}
-                className="mt-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900"
+                className="mt-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 required
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                 {isAsaj ? 'Durasi Default (mnt)' : 'Durasi Semua Mapel (mnt)'}
               </label>
               <input
@@ -804,7 +804,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                 step={5}
                 value={durasiGlobal}
                 onChange={(e) => setDurasiGlobal(Number(e.target.value))}
-                className="mt-1 w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900"
+                className="mt-1 w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 required
               />
             </div>
@@ -853,7 +853,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-700">
         <button
           type="button"
           onClick={() => setActiveTab('subjects')}
@@ -899,10 +899,10 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSaveSubject}
-            className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5"
+            className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5 dark:border-slate-700 dark:bg-slate-900"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-base font-bold text-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {editingSubjectId !== null ? 'Edit Mata Pelajaran' : 'Input Mata Pelajaran'}
               </h2>
               {editingSubjectId !== null && (
@@ -919,20 +919,20 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
 
             <div className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700">Nama Mata Pelajaran</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Nama Mata Pelajaran</label>
                 <input
                   type="text"
                   value={subName}
                   onChange={(e) => setSubName(e.target.value)}
                   placeholder="Contoh: Bahasa Indonesia / Bahasa Arab"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none dark:border-slate-700"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                     {isAsaj ? 'Durasi Mapel (menit)' : 'Durasi Seragam'}
                   </label>
                   {isAsaj ? (
@@ -943,18 +943,18 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       step={5}
                       value={subDurasi}
                       onChange={(e) => setSubDurasi(Number(e.target.value))}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono-num text-sm focus:border-blue-800 focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono-num text-sm focus:border-blue-800 focus:outline-none dark:border-slate-700"
                       required
                     />
                   ) : (
-                    <div className="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                    <div className="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                       <span className="font-mono-num text-blue-950">{durasiGlobal} menit</span>{' '}
-                      <span className="font-normal text-slate-500">(Referensi Global)</span>
+                      <span className="font-normal text-slate-500 dark:text-slate-400">(Referensi Global)</span>
                     </div>
                   )}
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">Tingkat Berlaku</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Tingkat Berlaku</label>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     {availableLevels.map((lvl) => {
                       const checked = subTingkats.includes(lvl);
@@ -988,7 +988,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Mata Pelajaran Berlaku Untuk Kelas Mana Saja?
                 </label>
                 <div className="mt-1.5 grid grid-cols-2 gap-2">
@@ -1025,7 +1025,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
 
               {subTargetGrup === 'CUSTOM' && (
                 <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
-                  <div className="text-xs font-semibold text-slate-800">Pilih Kelas Berlaku:</div>
+                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">Pilih Kelas Berlaku:</div>
                   {selectableClassesForSubject.length > 0 ? (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {selectableClassesForSubject.map((cls) => {
@@ -1062,7 +1062,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       })}
                     </div>
                   ) : (
-                    <p className="mt-1 text-xs text-slate-600">
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                       Data peserta belum diimpor. Ketik manual daftar kelas dipisah koma di bawah:
                     </p>
                   )}
@@ -1071,12 +1071,12 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                     value={subCustomManual}
                     onChange={(e) => setSubCustomManual(e.target.value)}
                     placeholder="Tambah manual dipisah koma, misal: 7A, 7B"
-                    className="mt-2 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    className="mt-2 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>
               )}
 
-              <label className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
+              <label className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={subSyncSchedules}
@@ -1103,13 +1103,13 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
             </div>
           </form>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7 dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Daftar Mata Pelajaran ({filteredSubjectConfigs.length})
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Kartu Peserta dan Label Sampul Soal otomatis mengikuti aturan kelas berlaku tiap mapel.
                 </p>
               </div>
@@ -1119,7 +1119,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                   value={subSearch}
                   onChange={(e) => setSubSearch(e.target.value)}
                   placeholder="Cari mapel..."
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs dark:border-slate-700"
                 />
                 <select
                   value={subFilterTingkat}
@@ -1128,7 +1128,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       e.target.value === 'ALL' ? 'ALL' : (Number(e.target.value) as Tingkat)
                     )
                   }
-                  className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700"
                 >
                   <option value="ALL">Semua Tingkat</option>
                   {availableLevels.map((lvl) => (
@@ -1142,7 +1142,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                   onChange={(e) =>
                     setSubFilterGrup(e.target.value as 'ALL' | SubjectTargetGrup)
                   }
-                  className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700"
                 >
                   <option value="ALL">Semua Kelompok</option>
                   <option value="SEMUA">Semua Kelas</option>
@@ -1154,13 +1154,13 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
             </div>
 
             {filteredSubjectConfigs.length === 0 ? (
-              <div className="py-12 text-center text-sm text-slate-500">
+              <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
                 Belum ada data mata pelajaran. Tambahkan melalui formulir di samping atau lewat Import Excel.
               </div>
             ) : (
-              <div className="mt-4 max-h-[520px] overflow-auto rounded-lg border border-slate-200">
+              <div className="mt-4 max-h-[520px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-50 font-semibold text-slate-700">
+                  <thead className="sticky top-0 bg-slate-50 font-semibold text-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                     <tr>
                       <th className="px-3 py-2.5">Tingkat</th>
                       <th className="px-3 py-2.5">Mata Pelajaran</th>
@@ -1169,16 +1169,16 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       <th className="px-3 py-2.5 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {filteredSubjectConfigs.map((cfg) => (
-                      <tr key={cfg.id} className="hover:bg-slate-50">
-                        <td className="px-3 py-2.5 font-mono-num font-semibold text-slate-700">
+                      <tr key={cfg.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                        <td className="px-3 py-2.5 font-mono-num font-semibold text-slate-700 dark:text-slate-300">
                           Tingkat {cfg.tingkat}
                         </td>
-                        <td className="px-3 py-2.5 font-semibold text-slate-900">
+                        <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
                           {cfg.mata_ujian}
                         </td>
-                        <td className="px-3 py-2.5 font-mono-num text-slate-600">
+                        <td className="px-3 py-2.5 font-mono-num text-slate-600 dark:text-slate-400">
                           {cfg.durasi_default} mnt
                         </td>
                         <td className="px-3 py-2.5">
@@ -1223,10 +1223,10 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSaveSchedule}
-            className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4"
+            className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-slate-700 dark:bg-slate-900"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-base font-bold text-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {editingScheduleId !== null ? 'Edit Detail Jadwal' : 'Tambah Detail Jadwal'}
               </h2>
               {editingScheduleId !== null && (
@@ -1244,17 +1244,17 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
             <div className="mt-4 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">Tanggal Ujian</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Tanggal Ujian</label>
                   <input
                     type="date"
                     value={schTanggal}
                     onChange={(e) => handleTanggalChange(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm dark:border-slate-700"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">Hari (Otomatis)</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Hari (Otomatis)</label>
                   <input
                     type="text"
                     readOnly
@@ -1272,11 +1272,11 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 <div className="sm:col-span-6">
-                  <label className="block text-xs font-medium text-slate-700">Jam Ke</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Jam Ke</label>
                   <select
                     value={schJamKe}
                     onChange={(e) => handleJamKeChange(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono-num text-xs sm:text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono-num text-xs sm:text-sm dark:border-slate-700"
                   >
                     <option value={1}>Jam ke-1 ({jam1Mulai})</option>
                     <option value={2}>Jam ke-2 ({jam2Mulai})</option>
@@ -1284,12 +1284,12 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                   </select>
                 </div>
                 <div className="sm:col-span-6">
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                     {isAsaj ? 'Preview Waktu Sesi' : 'Waktu Otomatis'}
                   </label>
-                  <div className="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono-num text-xs font-bold text-slate-900">
+                  <div className="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono-num text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
                     {currentStartTime} - {autoEndTime}
-                    <span className="ml-1 font-normal text-slate-500">({currentDurasi} mnt)</span>
+                    <span className="ml-1 font-normal text-slate-500 dark:text-slate-400">({currentDurasi} mnt)</span>
                   </div>
                 </div>
               </div>
@@ -1297,19 +1297,19 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
               {isAsaj && (
                 <div className="grid grid-cols-2 gap-3 rounded-lg border border-indigo-200 bg-indigo-50/40 p-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700">
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                       Waktu Mulai (Khusus Sesi)
                     </label>
                     <input
                       type="time"
                       value={schWaktuMulai}
                       onChange={(e) => setSchWaktuMulai(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm dark:border-slate-700 dark:bg-slate-900"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700">
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                       Durasi (Menit)
                     </label>
                     <input
@@ -1319,7 +1319,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       step={5}
                       value={schDurasi}
                       onChange={(e) => setSchDurasi(Number(e.target.value))}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm dark:border-slate-700 dark:bg-slate-900"
                       required
                     />
                   </div>
@@ -1327,7 +1327,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-700">Untuk Tingkat</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Untuk Tingkat</label>
                 <select
                   value={schTingkat}
                   onChange={(e) => {
@@ -1336,7 +1336,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                     setSchTingkat(nextVal);
                   }}
                   disabled={editingScheduleId !== null || event.jenis === 'ASAJ'}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm disabled:bg-slate-100"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm disabled:bg-slate-100 dark:border-slate-700"
                 >
                   {editingScheduleId === null && event.jenis !== 'ASAJ' && (
                     <option value="ALL">Semua Tingkat (7, 8, 9)</option>
@@ -1350,7 +1350,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700">Mata Pelajaran</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Mata Pelajaran</label>
                 <input
                   type="text"
                   list="schedule-subject-suggestions"
@@ -1363,7 +1363,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       ? 'Semua mapel sudah masuk jadwal'
                       : 'Pilih atau ketik nama mapel...'
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
                   required
                 />
                 <datalist id="schedule-subject-suggestions">
@@ -1372,7 +1372,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                   ))}
                 </datalist>
                 {editingScheduleId === null && subjectConfigs.length > 0 && (
-                  <p className="mt-1 text-[11px] text-slate-500">
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                     {unscheduledSubjectNames.length > 0
                       ? `Tersedia ${unscheduledSubjectNames.length} mapel yang belum masuk jadwal.`
                       : 'Seluruh mata pelajaran untuk tingkat ini sudah masuk jadwal.'}
@@ -1380,18 +1380,18 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                 )}
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-                <div className="font-semibold text-slate-800">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-700 dark:bg-slate-800/70">
+                <div className="font-semibold text-slate-800 dark:text-slate-200">
                   Aturan Kelas Berlaku (Otomatis dari Input Mapel):
                 </div>
                 {matchedSubjectRules.length === 0 ? (
-                  <p className="mt-1 text-slate-500">
+                  <p className="mt-1 text-slate-500 dark:text-slate-400">
                     Ketik/pilih mata pelajaran untuk melihat aturan kelas dari menu Input Mata Pelajaran.
                   </p>
                 ) : (
                   <div className="mt-1.5 space-y-1">
                     {matchedSubjectRules.map((r) => (
-                      <div key={r.tingkat} className="flex items-center justify-between text-slate-700">
+                      <div key={r.tingkat} className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                         <span className="font-mono-num font-semibold">Tingkat {r.tingkat}:</span>
                         <span className={r.configured ? 'font-bold text-indigo-700' : 'text-slate-400 italic'}>
                           {r.label}
@@ -1399,7 +1399,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       </div>
                     ))}
                     {matchedSubjectRules.some((r) => !r.configured) && (
-                      <p className="mt-1 border-t border-slate-200 pt-1 text-[11px] text-slate-500">
+                      <p className="mt-1 border-t border-slate-200 pt-1 text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
                         Tingkat yang kosong tidak akan dibuatkan jadwal (hanya tingkat yang terdaftar di Input Mapel).
                       </p>
                     )}
@@ -1408,7 +1408,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
               </div>
 
               {editingScheduleId !== null && editingScheduleJamKeOrig === 1 && (
-                <div className="space-y-2 rounded-lg border border-blue-200 bg-blue-50/70 p-3 text-xs text-slate-800">
+                <div className="space-y-2 rounded-lg border border-blue-200 bg-blue-50/70 p-3 text-xs text-slate-800 dark:text-slate-200">
                   <label className="flex items-start gap-2 font-medium">
                     <input
                       type="checkbox"
@@ -1421,7 +1421,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                     </span>
                   </label>
                   {schFollowSameDay && (
-                    <label className="ml-5 flex items-start gap-2 text-[11px] text-slate-700">
+                    <label className="ml-5 flex items-start gap-2 text-[11px] text-slate-700 dark:text-slate-300">
                       <input
                         type="checkbox"
                         checked={schSyncAllLevelsOnDate}
@@ -1449,11 +1449,11 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
             </div>
           </form>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-8">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-8 dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <Calendar className="h-5 w-5 text-indigo-700" />
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Detail Jadwal Ujian ({filteredSchedules.length} sesi)
                 </h2>
               </div>
@@ -1462,7 +1462,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                 <select
                   value={filterTanggal}
                   onChange={(e) => setFilterTanggal(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700"
                 >
                   <option value="ALL">Semua Tanggal ({uniqueScheduleDates.length} hari)</option>
                   {uniqueScheduleDates.map(([tgl, h]) => (
@@ -1472,7 +1472,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                   ))}
                 </select>
 
-                <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+                <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
                   <button
                     type="button"
                     onClick={() => setViewMode('matrix')}
@@ -1534,13 +1534,13 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
             </div>
 
             {filteredSchedules.length === 0 ? (
-              <div className="py-12 text-center text-sm text-slate-500">
+              <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
                 Belum ada detail jadwal ujian. Tambahkan lewat formulir di samping atau melalui tab Import Excel.
               </div>
             ) : viewMode === 'matrix' ? (
-              <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+              <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 font-semibold text-slate-700">
+                  <thead className="bg-slate-50 font-semibold text-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                     <tr>
                       <th className="px-3 py-3">Tanggal &amp; Hari</th>
                       <th className="px-3 py-3">Jam</th>
@@ -1552,14 +1552,14 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {matrixRows.map((row, idx) => {
                       const prevDate = idx > 0 ? matrixRows[idx - 1].tanggal : null;
                       const isFirstDateRow = row.tanggal !== prevDate;
                       return (
-                      <tr key={idx} className="align-top hover:bg-slate-50">
+                      <tr key={idx} className="align-top hover:bg-slate-50 dark:hover:bg-slate-800/60">
                         <td className="px-3 py-2.5">
-                          <div className="text-[11px] font-bold text-slate-900">
+                          <div className="text-[11px] font-bold text-slate-900 dark:text-slate-100">
                             {formatHariTanggalLong(row.hari, row.tanggal)}
                           </div>
                           {isFirstDateRow && (
@@ -1570,7 +1570,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                                     type="date"
                                     value={editingDayNewDate}
                                     onChange={(e) => setEditingDayNewDate(e.target.value)}
-                                    className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px]"
+                                    className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] dark:border-slate-700"
                                   />
                                   <button
                                     type="button"
@@ -1607,7 +1607,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                           )}
                         </td>
                         <td className="px-3 py-2.5 font-mono-num">Ke-{row.jamKe}</td>
-                        <td className="px-3 py-2.5 font-mono-num text-slate-600 whitespace-nowrap">
+                        <td className="px-3 py-2.5 font-mono-num text-slate-600 whitespace-nowrap dark:text-slate-400">
                           {row.waktu}
                         </td>
                         {availableLevels.map((lvl) => {
@@ -1619,10 +1619,10 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                                   {entries.map((cell) => (
                                     <div
                                       key={cell.id}
-                                      className="flex items-start justify-between gap-2 rounded border border-slate-200 bg-white p-1.5"
+                                      className="flex items-start justify-between gap-2 rounded border border-slate-200 bg-white p-1.5 dark:border-slate-700 dark:bg-slate-900"
                                     >
                                       <div className="min-w-0">
-                                        <div className="font-semibold uppercase text-slate-900">
+                                        <div className="font-semibold uppercase text-slate-900 dark:text-slate-100">
                                           {cell.mata_ujian}
                                         </div>
                                         <span
@@ -1667,9 +1667,9 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                 </table>
               </div>
             ) : (
-              <div className="mt-4 max-h-[500px] overflow-auto rounded-lg border border-slate-200">
+              <div className="mt-4 max-h-[500px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-50 font-semibold text-slate-700">
+                  <thead className="sticky top-0 bg-slate-50 font-semibold text-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                     <tr>
                       <th className="px-3 py-2.5">Tanggal / Hari</th>
                       <th className="px-3 py-2.5">Jam</th>
@@ -1680,10 +1680,10 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       <th className="px-3 py-2.5 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {filteredSchedules.map((sc) => (
-                      <tr key={sc.id} className="hover:bg-slate-50">
-                        <td className="px-3 py-2 whitespace-nowrap font-semibold text-slate-900">
+                      <tr key={sc.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                        <td className="px-3 py-2 whitespace-nowrap font-semibold text-slate-900 dark:text-slate-100">
                           {formatHariTanggalLong(sc.hari, sc.tanggal)}
                         </td>
                         <td className="px-3 py-2 font-mono-num">{sc.jam_ke}</td>
@@ -1691,7 +1691,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                           {sc.waktu_mulai} - {sc.waktu_selesai}
                         </td>
                         <td className="px-3 py-2 font-mono-num font-semibold">Tingkat {sc.tingkat}</td>
-                        <td className="px-3 py-2 font-semibold uppercase text-slate-900">{sc.mata_ujian}</td>
+                        <td className="px-3 py-2 font-semibold uppercase text-slate-900 dark:text-slate-100">{sc.mata_ujian}</td>
                         <td className="px-3 py-2">
                           <span
                             className={`inline-block rounded border px-2 py-0.5 text-[11px] font-semibold ${targetBadgeStyle(
@@ -1734,12 +1734,12 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Step A: Template Download */}
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-6 text-slate-900 lg:col-span-5">
-              <div className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-6 text-slate-900 lg:col-span-5 dark:text-slate-100">
+              <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
                 <FileSpreadsheet className="h-5 w-5 text-emerald-600" />
                 1. Template Excel Jadwal Ujian
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 Gunakan file template resmi agar format tanggal, jam, tingkat, dan kelas berlaku terbaca akurat tanpa error.
               </p>
 
@@ -1752,49 +1752,49 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                 Download Template_Import_Jadwal_Ujian.xlsx
               </button>
 
-              <div className="mt-4 rounded-lg border border-emerald-200 bg-white p-3.5 text-xs text-slate-700">
-                <div className="font-bold text-slate-900">Struktur Kolom Baris 1:</div>
+              <div className="mt-4 rounded-lg border border-emerald-200 bg-white p-3.5 text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                <div className="font-bold text-slate-900 dark:text-slate-100">Struktur Kolom Baris 1:</div>
                 <ul className="mt-2 space-y-1.5">
                   <li>
-                    <span className="font-semibold text-slate-900">Tanggal:</span> <code className="font-mono-num text-indigo-700">YYYY-MM-DD</code> atau <code className="font-mono-num text-indigo-700">DD/MM/YYYY</code>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Tanggal:</span> <code className="font-mono-num text-indigo-700">YYYY-MM-DD</code> atau <code className="font-mono-num text-indigo-700">DD/MM/YYYY</code>
                   </li>
                   <li>
-                    <span className="font-semibold text-slate-900">Hari:</span> Senin–Sabtu (boleh dikosongkan, otomatis dari Tanggal)
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Hari:</span> Senin–Sabtu (boleh dikosongkan, otomatis dari Tanggal)
                   </li>
                   <li>
-                    <span className="font-semibold text-slate-900">Jam Ke &amp; Waktu Mulai:</span> contoh <code className="font-mono-num text-indigo-700">1</code> &amp; <code className="font-mono-num text-indigo-700">07:30</code>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Jam Ke &amp; Waktu Mulai:</span> contoh <code className="font-mono-num text-indigo-700">1</code> &amp; <code className="font-mono-num text-indigo-700">07:30</code>
                   </li>
                   <li>
-                    <span className="font-semibold text-slate-900">Durasi (Menit):</span> angka menit (contoh: <code className="font-mono-num text-indigo-700">90</code>)
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Durasi (Menit):</span> angka menit (contoh: <code className="font-mono-num text-indigo-700">90</code>)
                   </li>
                   <li>
-                    <span className="font-semibold text-slate-900">Tingkat:</span> isi <code className="font-mono-num text-indigo-700">7</code>, <code className="font-mono-num text-indigo-700">8</code>, <code className="font-mono-num text-indigo-700">9</code>, atau <code className="font-mono-num text-indigo-700">SEMUA</code>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Tingkat:</span> isi <code className="font-mono-num text-indigo-700">7</code>, <code className="font-mono-num text-indigo-700">8</code>, <code className="font-mono-num text-indigo-700">9</code>, atau <code className="font-mono-num text-indigo-700">SEMUA</code>
                   </li>
                   <li>
-                    <span className="font-semibold text-slate-900">Berlaku Untuk:</span> isi <code className="font-mono-num text-indigo-700">SEMUA</code>, <code className="font-mono-num text-indigo-700">REGULER</code>, <code className="font-mono-num text-indigo-700">KHUSUS</code>, atau daftar kelas dipisah koma (contoh: <code className="font-mono-num text-indigo-700">7H, 7I</code>)
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Berlaku Untuk:</span> isi <code className="font-mono-num text-indigo-700">SEMUA</code>, <code className="font-mono-num text-indigo-700">REGULER</code>, <code className="font-mono-num text-indigo-700">KHUSUS</code>, atau daftar kelas dipisah koma (contoh: <code className="font-mono-num text-indigo-700">7H, 7I</code>)
                   </li>
                 </ul>
               </div>
             </div>
 
             {/* Step B: Upload Form */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7">
-              <div className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7 dark:border-slate-700 dark:bg-slate-900">
+              <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
                 <Upload className="h-5 w-5 text-indigo-700" />
                 2. Upload File Excel Jadwal (.xlsx / .xls)
               </div>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                 Setiap baris jadwal yang valid juga otomatis mendaftarkan konfigurasi Mata Pelajaran &amp; Kelas Berlakunya.
               </p>
 
-              <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-8 text-center transition-colors hover:border-blue-800 hover:bg-blue-50/40">
+              <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-8 text-center transition-colors hover:border-blue-800 hover:bg-blue-50/40 dark:border-slate-700 dark:bg-slate-800/70">
                 <Upload className="h-8 w-8 text-indigo-700" />
-                <span className="mt-2 text-sm font-semibold text-slate-900">
+                <span className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {importBusy
                     ? 'Memproses file Excel...'
                     : importFilename || 'Klik untuk memilih file Excel jadwal (.xlsx / .xls)'}
                 </span>
-                <span className="mt-1 text-xs text-slate-500">
+                <span className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Mendukung sheet Jadwal Ujian sesuai template
                 </span>
                 <input
@@ -1806,7 +1806,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                 />
               </label>
 
-              <label className="mt-4 flex items-center gap-2 text-xs font-medium text-slate-700">
+              <label className="mt-4 flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={importReplaceExisting}
@@ -1820,10 +1820,10 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
 
           {/* Preview Table */}
           {importPreview && (
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     Pratinjau Hasil Validasi Excel ({importPreview.rows.length} entri)
                   </h3>
                   <div className="mt-1 flex flex-wrap gap-4 text-xs">
@@ -1853,9 +1853,9 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                 </button>
               </div>
 
-              <div className="mt-4 max-h-[440px] overflow-auto rounded-lg border border-slate-200">
+              <div className="mt-4 max-h-[440px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-50 font-semibold text-slate-700">
+                  <thead className="sticky top-0 bg-slate-50 font-semibold text-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                     <tr>
                       <th className="px-3 py-2.5">Baris</th>
                       <th className="px-3 py-2.5">Tanggal &amp; Hari</th>
@@ -1866,16 +1866,16 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                       <th className="px-3 py-2.5">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {importPreview.rows.map((r, idx) => (
                       <tr
                         key={`${r.rowNumber}-${r.tingkat}-${idx}`}
                         className={r.isValid ? 'bg-white' : 'bg-red-50/60'}
                       >
-                        <td className="px-3 py-2 font-mono-num text-slate-500">#{r.rowNumber}</td>
+                        <td className="px-3 py-2 font-mono-num text-slate-500 dark:text-slate-400">#{r.rowNumber}</td>
                         <td className="px-3 py-2 whitespace-nowrap">
                           <span className="font-mono-num font-semibold">{r.tanggal || '-'}</span>{' '}
-                          <span className="text-slate-500">({r.hari ?? '-'})</span>
+                          <span className="text-slate-500 dark:text-slate-400">({r.hari ?? '-'})</span>
                         </td>
                         <td className="px-3 py-2 font-mono-num whitespace-nowrap">
                           Jam {r.jam_ke} · {r.waktu_mulai}–{r.waktu_selesai}
@@ -1883,7 +1883,7 @@ export const ScheduleSettingsView: React.FC<ScheduleSettingsViewProps> = ({
                         <td className="px-3 py-2 font-mono-num font-semibold">
                           {r.tingkat ? `Tingkat ${r.tingkat}` : '-'}
                         </td>
-                        <td className="px-3 py-2 font-semibold text-slate-900">
+                        <td className="px-3 py-2 font-semibold text-slate-900 dark:text-slate-100">
                           {r.mata_ujian || '-'}
                         </td>
                         <td className="px-3 py-2">

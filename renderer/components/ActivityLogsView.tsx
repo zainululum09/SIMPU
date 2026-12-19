@@ -15,42 +15,44 @@ export const ActivityLogsView: React.FC<ActivityLogsViewProps> = ({ eventId }) =
   }, [eventId]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Log Aktivitas Panitia</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Catatan riwayat import peserta, penomoran, perubahan kelompok Santri/Reguler, distribusi ruangan, cetak PDF, dan backup.
+        <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">Log Aktivitas</h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Riwayat 200 aktivitas terakhir.
         </p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <History className="h-5 w-5 text-indigo-700" />
-          <h2 className="text-base font-bold text-slate-900">200 Aktivitas Terakhir</h2>
+      <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+          <History className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Riwayat</h2>
         </div>
 
         {logs.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">Belum ada catatan aktivitas.</div>
+          <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+            Belum ada aktivitas.
+          </div>
         ) : (
-          <div className="mt-4 max-h-[540px] overflow-auto rounded-lg border border-slate-200">
+          <div className="max-h-[540px] overflow-auto">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-slate-50 font-semibold text-slate-700">
+              <thead className="sticky top-0 border-b border-slate-100 bg-slate-50 font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300">
                 <tr>
-                  <th className="px-3 py-2.5">Waktu</th>
-                  <th className="px-3 py-2.5">Aksi</th>
-                  <th className="px-3 py-2.5">Keterangan Detail</th>
+                  <th className="px-4 py-2">Waktu</th>
+                  <th className="px-4 py-2">Aksi</th>
+                  <th className="px-4 py-2">Detail</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50">
-                    <td className="px-3 py-2.5 font-mono-num whitespace-nowrap text-slate-500">
+                  <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td className="px-4 py-2 font-mono-num whitespace-nowrap text-slate-500 dark:text-slate-400">
                       {log.timestamp}
                     </td>
-                    <td className="px-3 py-2.5 font-mono-num font-bold text-indigo-700 whitespace-nowrap">
+                    <td className="px-4 py-2 font-mono-num font-semibold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
                       {log.aksi}
                     </td>
-                    <td className="px-3 py-2.5 text-slate-800">{log.detail}</td>
+                    <td className="px-4 py-2 text-slate-800 dark:text-slate-200">{log.detail}</td>
                   </tr>
                 ))}
               </tbody>

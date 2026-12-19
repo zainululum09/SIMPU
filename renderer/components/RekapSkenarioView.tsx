@@ -6,7 +6,6 @@ import {
   Download,
   Eye,
   FileSpreadsheet,
-  FlaskConical,
   Shuffle,
   Table2,
   X,
@@ -25,6 +24,7 @@ interface RekapSkenarioViewProps {
   onSelectEvent?: (eventId: number) => Promise<void>;
   onRefresh: (overrideEventId?: number | null) => Promise<void>;
   onGoToStep6?: () => void;
+  onGoToStep1?: () => void;
   embedded?: boolean;
 }
 
@@ -34,8 +34,8 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
   rooms,
   classes,
   distribution,
-  onRefresh,
   onGoToStep6,
+  onGoToStep1,
   embedded = false,
 }) => {
   const [mode, setMode] = useState<'detail-lp' | 'ringkas'>('detail-lp');
@@ -88,19 +88,6 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
     return { col, assignedRooms };
   }, [matrix, selectedKelas]);
 
-  const handleCreatePreset = async () => {
-    setBusyAction('preset');
-    setErrorMsg(null);
-    try {
-      const created = await api.createSkenarioPreset();
-      await onRefresh(created.id);
-    } catch (e: any) {
-      setErrorMsg(e.message || 'Gagal membuat simulasi skenario.');
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
   const handlePdf = async (action: 'preview' | 'download', pdfMode: 'detail-lp' | 'ringkas') => {
     if (!event) return;
     setBusyAction(`${action}-${pdfMode}`);
@@ -139,23 +126,22 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
 
   if (!event) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-900">
-        <Table2 className="mx-auto h-10 w-10 text-indigo-600" />
-        <h2 className="mt-3 text-lg font-bold text-slate-900">Belum Ada Event Aktif</h2>
-        <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-          Muat simulasi skenario 878 peserta (25 kelas, 25 ruangan) atau buat event baru di Langkah 1.
+      <div className="rounded-xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
+        <Table2 className="mx-auto h-9 w-9 text-indigo-600 dark:text-indigo-400" />
+        <h2 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">Belum Ada Event</h2>
+        <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+          Buat event ujian terlebih dahulu untuk melihat rekap skenario ruang.
         </p>
-        <button
-          type="button"
-          onClick={handleCreatePreset}
-          disabled={busyAction !== null}
-          className="mt-5 inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
-        >
-          <FlaskConical className="h-4 w-4" />
-          {busyAction === 'preset'
-            ? 'Membuat Simulasi Skenario...'
-            : 'Muat Simulasi Skenario (878 Peserta · 25 Ruang)'}
-        </button>
+        {onGoToStep1 && (
+          <button
+            type="button"
+            onClick={onGoToStep1}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            Buat Event
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
     );
   }
@@ -166,100 +152,80 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
     <div className="space-y-5">
       {/* Header & Actions */}
       {!embedded && (
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Rekap Skenario Pembagian Ruang</h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Matriks pembagian peserta per ruang dan kelas (format Detail L/P dan Ringkas per Kelas) beserta verifikasi total dan paritas L/P.
+            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">Rekap Skenario Ruang</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Matriks peserta per ruang dan kelas.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleCreatePreset}
-              disabled={busyAction !== null}
-              className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-violet-700 disabled:opacity-50 whitespace-nowrap"
-            >
-              <FlaskConical className="h-3.5 w-3.5" />
-              {busyAction === 'preset' ? 'Menyiapkan 878 Peserta...' : 'Simulasi Skenario 878 Peserta'}
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleExcel}
               disabled={busyAction !== null || matrix.rows.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
-              {busyAction === 'excel' ? 'Mengekspor...' : 'Export Excel (.xlsx)'}
+              {busyAction === 'excel' ? 'Mengekspor...' : 'Excel'}
             </button>
             <button
               type="button"
               onClick={() => handlePdf('preview', mode)}
               disabled={busyAction !== null || matrix.rows.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-sky-700 disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"
             >
               <Eye className="h-3.5 w-3.5" />
-              Pratinjau PDF
+              Pratinjau
             </button>
             <button
               type="button"
               onClick={() => handlePdf('download', mode)}
               disabled={busyAction !== null || matrix.rows.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" />
-              {busyAction?.startsWith('download') ? 'Membuat PDF...' : 'Unduh PDF Skenario'}
+              {busyAction?.startsWith('download') ? 'Membuat...' : 'Unduh PDF'}
             </button>
           </div>
         </div>
       )}
 
       {errorMsg && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
           {errorMsg}
         </div>
       )}
 
       {!distribution || matrix.rows.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-900">
-          <Shuffle className="mx-auto h-9 w-9 text-indigo-600" />
-          <h2 className="mt-3 text-base font-bold text-slate-900">
-            Distribusi Ruangan Belum Dijalankan untuk Event Ini
+        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
+          <Shuffle className="mx-auto h-9 w-9 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
+            Belum Ada Distribusi
           </h2>
-          <p className="mx-auto mt-1 max-w-lg text-sm text-slate-600">
-            Jalankan proses distribusi di Langkah 6 terlebih dahulu, atau muat simulasi skenario 878 peserta (25 kelas, 25 ruangan) untuk melihat matriks lengkapnya.
+          <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+            Jalankan distribusi ruangan terlebih dahulu pada langkah 6.
           </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            {onGoToStep6 && (
-              <button
-                type="button"
-                onClick={onGoToStep6}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-              >
-                Buka Langkah 6: Proses Distribusi
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            )}
+          {onGoToStep6 && (
             <button
               type="button"
-              onClick={handleCreatePreset}
-              disabled={busyAction !== null}
-              className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+              onClick={onGoToStep6}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
             >
-              <FlaskConical className="h-4 w-4" />
-              {busyAction === 'preset' ? 'Memproses...' : 'Muat Simulasi Skenario 878 Peserta'}
+              Buka Distribusi &amp; Denah
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
-          </div>
+          )}
         </div>
       ) : (
         <>
           {/* Compact Verification & Controls Toolbar */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-4">
               {/* Format Switcher */}
               <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+                <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
                   <button
                     type="button"
                     onClick={() => setMode('detail-lp')}
@@ -285,7 +251,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                 </div>
 
                 {/* Level Filter */}
-                <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+                <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
                   {(['ALL', 7, 8, 9] as const).map((lvl) => (
                     <button
                       key={lvl}
@@ -303,7 +269,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                 </div>
 
                 {/* Group Filter */}
-                <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+                <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
                   {(['ALL', 'REGULER', 'KHUSUS'] as const).map((grp) => (
                     <button
                       key={grp}
@@ -355,9 +321,9 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
             </div>
 
             {/* Clean Unboxed Metadata Verification Strip */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
                   <span className="font-mono-num">{matrix.grandTotalDistributed}</span>/{' '}
                   <span className="font-mono-num">{matrix.grandTotalStudents}</span> peserta terdistribusi
                 </span>
@@ -453,12 +419,12 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
           )}
 
           {/* Matrix Table Container */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-center text-sm font-bold tracking-wide text-slate-900">
+              <h2 className="text-center text-sm font-bold tracking-wide text-slate-900 dark:text-slate-100">
                 {titleText}
               </h2>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 Klik baris ruang atau kolom kelas untuk menyorot pasangan penempatannya
               </div>
             </div>
@@ -467,17 +433,17 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
               <table className="w-full border-collapse text-center text-[11px] font-mono-num">
                 <thead>
                   {/* Row 1: RUANG | KELAS | JUMLAH */}
-                  <tr className="bg-slate-50 text-slate-900">
+                  <tr className="bg-slate-50 text-slate-900 dark:bg-slate-800/70 dark:text-slate-100">
                     <th
                       rowSpan={mode === 'detail-lp' ? 5 : 4}
-                      className="sticky left-0 z-20 min-w-[54px] border border-slate-400 bg-slate-100 px-2 py-1.5 font-bold"
+                      className="sticky left-0 z-20 min-w-[54px] border border-slate-400 bg-slate-100 px-2 py-1.5 font-bold dark:bg-slate-800"
                     >
                       RUANG
                     </th>
                     {visibleClasses.length > 0 && (
                       <th
                         colSpan={mode === 'detail-lp' ? visibleClasses.length * 2 : visibleClasses.length}
-                        className="border border-slate-400 bg-slate-50 px-2 py-1 font-bold tracking-wide"
+                        className="border border-slate-400 bg-slate-50 px-2 py-1 font-bold tracking-wide dark:bg-slate-800/70"
                       >
                         KELAS
                       </th>
@@ -485,14 +451,14 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                     <th
                       colSpan={2}
                       rowSpan={2}
-                      className="sticky right-0 z-20 min-w-[96px] border border-slate-400 bg-slate-100 px-2 py-1 font-bold"
+                      className="sticky right-0 z-20 min-w-[96px] border border-slate-400 bg-slate-100 px-2 py-1 font-bold dark:bg-slate-800"
                     >
                       JUMLAH
                     </th>
                   </tr>
 
                   {/* Row 2: Class Names */}
-                  <tr className="bg-white text-slate-900">
+                  <tr className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
                     {visibleClasses.map((cls) => {
                       const isSel = selectedKelas === cls.kelas;
                       return (
@@ -519,7 +485,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                   </tr>
 
                   {/* Row 3: Total per Class + Grand Total */}
-                  <tr className="bg-white text-slate-900">
+                  <tr className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
                     {visibleClasses.map((cls) => (
                       <th
                         key={`${cls.kelas}-tot`}
@@ -533,7 +499,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                     ))}
                     <th
                       colSpan={2}
-                      className="sticky right-0 z-10 border border-slate-400 bg-white px-2 py-0.5 font-bold"
+                      className="sticky right-0 z-10 border border-slate-400 bg-white px-2 py-0.5 font-bold dark:bg-slate-900"
                     >
                       {matrix.grandTotalStudents}
                     </th>
@@ -542,7 +508,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                   {/* Row 4 & 5: Detail L/P vs Ringkas verification row */}
                   {mode === 'detail-lp' ? (
                     <>
-                      <tr className="bg-slate-50 text-slate-700">
+                      <tr className="bg-slate-50 text-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                         {visibleClasses.map((cls) => (
                           <React.Fragment key={`${cls.kelas}-lp`}>
                             <th className="min-w-[24px] border border-slate-400 px-1 py-0.5 font-semibold">
@@ -555,12 +521,12 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                         ))}
                         <th
                           colSpan={2}
-                          className="sticky right-0 z-10 border border-slate-400 bg-slate-50 px-1 py-0.5 text-[10px] font-semibold text-slate-500"
+                          className="sticky right-0 z-10 border border-slate-400 bg-slate-50 px-1 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-800/70 dark:text-slate-400"
                         >
                           R / Total
                         </th>
                       </tr>
-                      <tr className="border-b-2 border-slate-800 bg-white text-slate-900">
+                      <tr className="border-b-2 border-slate-800 bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
                         {visibleClasses.map((cls) => (
                           <React.Fragment key={`${cls.kelas}-lptot`}>
                             <th
@@ -581,14 +547,14 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                         ))}
                         <th
                           colSpan={2}
-                          className="sticky right-0 z-10 border border-slate-400 bg-white px-2 py-0.5 font-bold"
+                          className="sticky right-0 z-10 border border-slate-400 bg-white px-2 py-0.5 font-bold dark:bg-slate-900"
                         >
                           {matrix.grandTotalDistributed}
                         </th>
                       </tr>
                     </>
                   ) : (
-                    <tr className="border-b-2 border-slate-800 bg-white text-slate-900">
+                    <tr className="border-b-2 border-slate-800 bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
                       {visibleClasses.map((cls) => (
                         <th
                           key={`${cls.kelas}-dist`}
@@ -601,7 +567,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                       ))}
                       <th
                         colSpan={2}
-                        className="sticky right-0 z-10 border border-slate-400 bg-white px-2 py-0.5 font-bold"
+                        className="sticky right-0 z-10 border border-slate-400 bg-white px-2 py-0.5 font-bold dark:bg-slate-900"
                       >
                         {matrix.grandTotalDistributed}
                       </th>
@@ -703,7 +669,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
 
                         {/* Room Total (warm peach matching PDF) */}
                         <td
-                          className="sticky right-[48px] z-10 min-w-[44px] border border-slate-400 bg-amber-50 px-1.5 py-1 font-bold text-slate-900"
+                          className="sticky right-[48px] z-10 min-w-[44px] border border-slate-400 bg-amber-50 px-1.5 py-1 font-bold text-slate-900 dark:text-slate-100"
                           title={`Terisi ${row.totalPeserta} dari kapasitas ${row.kapasitas}`}
                         >
                           {row.totalPeserta}
@@ -713,7 +679,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
                         {rIdx === 0 && (
                           <td
                             rowSpan={visibleRows.length}
-                            className="sticky right-0 z-10 min-w-[52px] border border-slate-400 bg-amber-200/80 px-2 py-2 text-base font-bold text-slate-900"
+                            className="sticky right-0 z-10 min-w-[52px] border border-slate-400 bg-amber-200/80 px-2 py-2 text-base font-bold text-slate-900 dark:text-slate-100"
                           >
                             {grupFilter === 'ALL'
                               ? matrix.grandTotalDistributed
@@ -727,7 +693,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
               </table>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
               <div>
                 Keterangan: Kolom/baris berlatar ungu lembut menandakan grup Santri (terpisah dari Reguler).
               </div>
@@ -742,9 +708,9 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
       {/* Modal Preview PDF */}
       {pdfPreviewUrl && (
         <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/70 p-4 sm:p-6">
-          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-              <h3 className="text-sm font-bold text-slate-900">{pdfPreviewTitle}</h3>
+          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-2xl dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-700">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{pdfPreviewTitle}</h3>
               <div className="flex items-center gap-2">
                 <a
                   href={pdfPreviewUrl}
@@ -769,7 +735,7 @@ export const RekapSkenarioView: React.FC<RekapSkenarioViewProps> = ({
             <iframe
               src={pdfPreviewUrl}
               title={pdfPreviewTitle}
-              className="w-full flex-1 border-0 bg-slate-100"
+              className="w-full flex-1 border-0 bg-slate-100 dark:bg-slate-800"
             />
           </div>
         </div>

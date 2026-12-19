@@ -49,7 +49,6 @@ export function registerIpcHandlers(service: ExamService): void {
     service.updateEventScheduleTiming(id, input)
   );
   ipcMain.handle('events:duplicate', (_e, id: number) => service.duplicateEvent(id));
-  ipcMain.handle('events:skenarioPreset', () => service.createSkenarioPresetEvent());
   ipcMain.handle('events:delete', (_e, id: number) => {
     service.deleteEvent(id);
     return true;

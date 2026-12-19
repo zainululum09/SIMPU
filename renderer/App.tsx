@@ -2,12 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight,
   CalendarDays,
-  DatabaseBackup,
-  HelpCircle,
-  LayoutDashboard,
+  Moon,
   Printer,
-  School,
-  Users,
+  Settings,
+  Sun,
 } from 'lucide-react';
 import type {
   DistributionResult,
@@ -21,6 +19,7 @@ import type {
 } from '../shared/types';
 import { api, SchoolSettingWithImages } from './api';
 import { ActivityLogsView } from './components/ActivityLogsView';
+import { AppSettingsView } from './components/AppSettingsView';
 import { BackupRestoreView } from './components/BackupRestoreView';
 import { DashboardView } from './components/DashboardView';
 import { HelpGuideView } from './components/HelpGuideView';
@@ -37,9 +36,16 @@ import { ClassStatRow, Step5ClassesView } from './components/steps/Step5ClassesV
 import { Step6DistributionView } from './components/steps/Step6DistributionView';
 import { Step7ScheduleView } from './components/steps/Step7ScheduleView';
 import { Step8PrintView } from './components/steps/Step8PrintView';
+import {
+  applyUiPreferences,
+  loadUiPreferences,
+  saveUiPreferences,
+  UiPreferences,
+} from './utils/preferences';
 
 export function App() {
   const [activeView, setActiveView] = useState<ActiveViewId>('dashboard');
+  const [uiPrefs, setUiPrefs] = useState<UiPreferences>(() => loadUiPreferences());
   const [events, setEvents] = useState<ExamEvent[]>([]);
   const [activeEventId, setActiveEventId] = useState<number | null>(null);
   const [school, setSchool] = useState<SchoolSettingWithImages | null>(null);
@@ -54,6 +60,12 @@ export function App() {
   const [subjectConfigs, setSubjectConfigs] = useState<SubjectConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [eventLoading, setEventLoading] = useState(false);
+
+  const updateUiPrefs = useCallback((next: UiPreferences) => {
+    setUiPrefs(next);
+    saveUiPreferences(next);
+    applyUiPreferences(next);
+  }, []);
 
   const loadGlobal = useCallback(async (preferEventId?: number | null) => {
     const [evList, schoolData] = await Promise.all([api.listEvents(), api.getSchoolSettings()]);
@@ -140,36 +152,36 @@ export function App() {
   const activeEvent = events.find((e) => e.id === activeEventId) ?? null;
 
   const viewTitleMap: Record<ActiveViewId, string> = {
-    dashboard: 'Ringkasan Dashboard',
-    master: 'Menu Utama / Master Siswa Tahunan',
-    skenario: 'Rekap Skenario Pembagian Ruang',
-    praktik: 'Menu Utama / Kartu Ujian Praktik (Kelas 9 • A6)',
-    step1: 'Langkah 1 / Event Ujian',
-    step2: 'Menu Utama / Peserta Event Aktif',
-    step3: 'Langkah 2 / Nomor Peserta',
-    step4: 'Langkah 3 / Ruangan & Kapasitas',
-    step5: 'Langkah 4 / Reguler & Santri',
-    step6: activeEvent?.jenis === 'ASAJ' ? 'Langkah 5 / Distribusi ASAJ & Denah 1 Meja' : 'Langkah 5 / Distribusi & Denah Zigzag',
-    step7: 'Langkah 6 / Atur Jadwal Ujian',
-    step8: 'Langkah 7 / Cetak Dokumen PDF',
-    school: 'Pengaturan Kop & TTD Sekolah',
-    backup: 'Backup & Restore Database',
-    logs: 'Log Aktivitas Panitia',
-    help: 'Bantuan & Panduan',
+    dashboard: 'Dashboard',
+    master: 'Master Siswa',
+    step1: '1. Event Ujian',
+    step2: '2. Peserta Event',
+    step3: '3. Nomor Peserta',
+    step4: '4. Ruangan',
+    step5: '5. Reguler & Santri',
+    step6: activeEvent?.jenis === 'ASAJ' ? '6. Distribusi & Denah ASAJ' : '6. Distribusi & Denah',
+    step7: '7. Jadwal Ujian',
+    step8: '8. Cetak Dokumen',
+    skenario: 'Rekap Skenario',
+    praktik: 'Kartu Praktik (A6)',
+    school: 'Profil Sekolah',
+    backup: 'Backup & Restore',
+    logs: 'Log Aktivitas',
+    settings: 'Preferensi Aplikasi',
+    help: 'Panduan',
   };
 
   if (loading || !school) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 dark:bg-slate-900">
+        <div className="w-full max-w-xs rounded-xl border border-slate-200 bg-white p-7 text-center dark:border-slate-800 dark:bg-slate-900">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/60">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600 dark:border-indigo-900 dark:border-t-indigo-400" />
           </div>
-          <h2 className="mt-4 text-base font-bold text-slate-900">Memuat SIMPU Ujian</h2>
-          <p className="mt-1 text-xs text-slate-500">Menyiapkan data event, peserta, dan pengaturan sekolah...</p>
-          <div className="mt-5 space-y-2">
-            <div className="h-2.5 w-full rounded-full animate-shimmer" />
-            <div className="mx-auto h-2.5 w-2/3 rounded-full animate-shimmer" />
+          <h2 className="mt-3 text-sm font-bold text-slate-900 dark:text-slate-100">Memuat SIMPU</h2>
+          <div className="mt-4 space-y-2">
+            <div className="h-2 w-full rounded-full animate-shimmer" />
+            <div className="mx-auto h-2 w-2/3 rounded-full animate-shimmer" />
           </div>
         </div>
       </div>
@@ -177,7 +189,7 @@ export function App() {
   }
 
   return (
-    <div className="app-shell flex h-screen overflow-hidden bg-slate-100/80 text-slate-900">
+    <div className="app-shell flex h-screen overflow-hidden bg-slate-100/80 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <StepSidebar
         activeView={activeView}
         onSelectView={setActiveView}
@@ -185,87 +197,60 @@ export function App() {
         activeEventId={activeEventId}
         onSelectEvent={handleSelectEvent}
         wizard={summary?.wizard ?? null}
+        compact={uiPrefs.sidebarCompact}
       />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Fixed Light Top Bar */}
-        <header className="no-print sticky top-0 z-20 flex shrink-0 items-center justify-between gap-6 border-b border-slate-200 bg-white px-6 py-3 text-slate-900 shadow-2xs">
-          <div className="min-w-0 truncate text-sm font-bold tracking-tight text-slate-900 whitespace-nowrap">
-            {viewTitleMap[activeView]}
+        {/* Clean Minimal Top Bar */}
+        <header className="no-print sticky top-0 z-20 flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-2.5 text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-bold tracking-tight whitespace-nowrap">
+            <span className="truncate">{viewTitleMap[activeView]}</span>
+            {activeEvent && activeView.startsWith('step') && (
+              <>
+                <span className="text-slate-300 dark:text-slate-600">/</span>
+                <span className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
+                  {activeEvent.nama}
+                </span>
+              </>
+            )}
           </div>
 
-          <nav className="hidden items-center gap-2 text-xs font-semibold lg:flex">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => setActiveView('dashboard')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'dashboard'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
-              }`}
+              onClick={() =>
+                updateUiPrefs({
+                  ...uiPrefs,
+                  theme: uiPrefs.theme === 'dark' ? 'light' : 'dark',
+                })
+              }
+              title={uiPrefs.theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+              aria-label={uiPrefs.theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
             >
-              <LayoutDashboard className="h-3.5 w-3.5" />
-              Dashboard
+              {uiPrefs.theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
             <button
               type="button"
-              onClick={() => setActiveView('step2')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'step2'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
+              onClick={() => setActiveView('settings')}
+              title="Preferensi Aplikasi"
+              aria-label="Preferensi Aplikasi"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                activeView === 'settings'
+                  ? 'border-indigo-600 bg-indigo-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white'
               }`}
             >
-              <Users className="h-3.5 w-3.5" />
-              Data Peserta
+              <Settings className="h-4 w-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveView('school')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'school'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
-              }`}
-            >
-              <School className="h-3.5 w-3.5" />
-              {school.nama_sekolah}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveView('backup')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'backup'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
-              }`}
-            >
-              <DatabaseBackup className="h-3.5 w-3.5" />
-              Backup Data
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveView('help')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'help'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
-              }`}
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-              Bantuan
-            </button>
-          </nav>
-
-          <div className="shrink-0">
             <button
               type="button"
               onClick={() => setActiveView('step8')}
               disabled={!activeEvent}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               <Printer className="h-3.5 w-3.5" />
-              Cetak Dokumen
+              Cetak
             </button>
           </div>
         </header>
@@ -273,11 +258,12 @@ export function App() {
         {/* Main Scrollable Content Area */}
         <main className="app-main-scroll custom-scrollbar relative min-h-0 w-full flex-1 overflow-y-auto p-4 sm:p-6">
           {eventLoading && (
-            <div className="mb-4 flex items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-800 shadow-2xs">
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600 shrink-0" />
-              <span>Memuat dan menyegarkan data event...</span>
+            <div className="mb-3 flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-200">
+              <div className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600 dark:border-indigo-800 dark:border-t-indigo-400" />
+              <span>Memuat data...</span>
             </div>
           )}
+
           {activeView === 'dashboard' && (
             <DashboardView
               summary={summary}
@@ -291,22 +277,6 @@ export function App() {
               events={events}
               onRefreshApp={() => refreshAll()}
             />
-          )}
-
-          {activeView === 'skenario' && (
-            <RekapSkenarioView
-              event={activeEvent}
-              students={students}
-              rooms={rooms}
-              classes={classes}
-              distribution={distribution}
-              onRefresh={refreshAll}
-              onGoToStep6={() => setActiveView('step6')}
-            />
-          )}
-
-          {activeView === 'praktik' && (
-            <PraktikCardView activeEventId={activeEventId} school={school} />
           )}
 
           {activeView === 'step1' && (
@@ -397,22 +367,40 @@ export function App() {
             />
           )}
 
+          {activeView === 'skenario' && (
+            <RekapSkenarioView
+              event={activeEvent}
+              students={students}
+              rooms={rooms}
+              classes={classes}
+              distribution={distribution}
+              onRefresh={refreshAll}
+              onGoToStep6={() => setActiveView('step6')}
+              onGoToStep1={() => setActiveView('step1')}
+            />
+          )}
+
+          {activeView === 'praktik' && (
+            <PraktikCardView activeEventId={activeEventId} school={school} />
+          )}
+
           {!activeEvent &&
             ['step2', 'step3', 'step4', 'step5', 'step6', 'step7', 'step8'].includes(activeView) && (
-              <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-900 shadow-2xs">
-                <CalendarDays className="mx-auto h-10 w-10 text-indigo-600" />
-                <h2 className="mt-3 text-lg font-bold text-slate-900">Pilih atau Buat Event Terlebih Dahulu</h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Belum ada event ujian yang aktif saat ini.
+              <div className="rounded-xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
+                <CalendarDays className="mx-auto h-9 w-9 text-indigo-600 dark:text-indigo-400" />
+                <h2 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
+                  Belum Ada Event Aktif
+                </h2>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Buat event ujian terlebih dahulu di langkah 1.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveView('step1')}
-                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                 >
-                  <CalendarDays className="h-4 w-4" />
-                  Buka Langkah 1: Event Ujian
-                  <ArrowRight className="h-4 w-4" />
+                  Buat Event
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
@@ -426,6 +414,10 @@ export function App() {
           )}
 
           {activeView === 'logs' && <ActivityLogsView eventId={activeEventId} />}
+
+          {activeView === 'settings' && (
+            <AppSettingsView prefs={uiPrefs} onChange={updateUiPrefs} />
+          )}
 
           {activeView === 'help' && <HelpGuideView />}
         </main>

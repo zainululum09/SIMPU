@@ -361,8 +361,8 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Langkah 3: Atur Ruangan &amp; Kapasitas</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Langkah 3: Atur Ruangan &amp; Kapasitas</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Ambil kapasitas ruangan langsung dari jumlah siswa per kelas hasil import, tentukan pemetaan kelas ke nomor ruang (atau sebaliknya), lalu ubah kapasitas kapan saja secara bebas.
           </p>
         </div>
@@ -428,17 +428,17 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
       )}
 
       {/* Automatic Class <-> Room Capacity Mapper */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
               <Wand2 className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Pemetaan Otomatis Kelas ↔ Ruangan (dari Jumlah Siswa)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 Kapasitas ruangan diambil otomatis dari jumlah siswa tiap kelas. Anda cukup menentukan kelas menjadi ruang berapa (atau sebaliknya), dan kapasitas tetap bisa diedit bebas.
               </p>
             </div>
@@ -446,7 +446,7 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
 
           {classStats.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1">
+              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800">
                 <button
                   type="button"
                   onClick={() => setMappingMode('class-to-room')}
@@ -476,7 +476,7 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
               <button
                 type="button"
                 onClick={handleResetOneToOne}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60"
                 title="Kembalikan pemetaan berurutan 1 kelas = 1 ruang"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -487,16 +487,16 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
         </div>
 
         {classStats.length === 0 ? (
-          <div className="py-10 text-center text-sm text-slate-500">
+          <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
             Belum ada data siswa terdeteksi. Impor atau tambahkan peserta terlebih dahulu di menu{' '}
-            <span className="font-semibold text-slate-700">Import &amp; Data Peserta</span> agar jumlah siswa per kelas terisi otomatis, atau tambah ruangan manual di bagian bawah.
+            <span className="font-semibold text-slate-700 dark:text-slate-300">Import &amp; Data Peserta</span> agar jumlah siswa per kelas terisi otomatis, atau tambah ruangan manual di bagian bawah.
           </div>
         ) : (
           <>
-            <div className="mt-4 max-h-[380px] overflow-auto rounded-lg border border-slate-200">
+            <div className="mt-4 max-h-[380px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
               {mappingMode === 'class-to-room' ? (
                 <table className="w-full text-left text-sm">
-                  <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold text-slate-600">
+                  <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold text-slate-600 dark:bg-slate-800/70 dark:text-slate-400">
                     <tr>
                       <th className="px-3 py-2.5">Kelas</th>
                       <th className="px-3 py-2.5">Jumlah Siswa</th>
@@ -504,7 +504,7 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                       <th className="px-3 py-2.5">Kapasitas Ruang (Bisa Diubah)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {classStats.map((cls) => {
                       const assignedRoomNum = classToRoom[cls.kelas] ?? null;
                       const autoRoomCap = assignedRoomNum ? getAutoRoomCapacity(assignedRoomNum) : 0;
@@ -512,9 +512,9 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                       const mates = assignedRoomNum ? roomToClasses.get(assignedRoomNum) ?? [] : [];
                       return (
                         <tr key={cls.kelas} className="hover:bg-slate-50/80">
-                          <td className="px-3 py-2 font-bold text-slate-900">{cls.kelas}</td>
-                          <td className="px-3 py-2 font-mono-num text-xs text-slate-700">
-                            <span className="font-bold text-slate-900">{cls.total}</span> siswa
+                          <td className="px-3 py-2 font-bold text-slate-900 dark:text-slate-100">{cls.kelas}</td>
+                          <td className="px-3 py-2 font-mono-num text-xs text-slate-700 dark:text-slate-300">
+                            <span className="font-bold text-slate-900 dark:text-slate-100">{cls.total}</span> siswa
                             <span className="mx-1.5 text-slate-400">·</span>
                             <span>{cls.countL}L / {cls.countP}P</span>
                           </td>
@@ -522,7 +522,7 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                             <select
                               value={assignedRoomNum ?? ''}
                               onChange={(e) => handleClassAssignRoom(cls.kelas, e.target.value)}
-                              className="w-full max-w-[200px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
+                              className="w-full max-w-[200px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                             >
                               <option value="">Tidak dijadikan ruang</option>
                               {Array.from({ length: selectableRoomCount }, (_, i) => i + 1).map((num) => (
@@ -547,9 +547,9 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                                       (e.target as HTMLInputElement).blur();
                                     }
                                   }}
-                                  className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono-num text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none"
+                                  className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono-num text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                                 />
-                                <span className="text-xs text-slate-500">
+                                <span className="text-xs text-slate-500 dark:text-slate-400">
                                   kursi
                                   {mates.length > 1
                                     ? ` (gabungan ${mates.join(' + ')} = ${autoRoomCap})`
@@ -569,14 +569,14 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                 </table>
               ) : (
                 <table className="w-full text-left text-sm">
-                  <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold text-slate-600">
+                  <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold text-slate-600 dark:bg-slate-800/70 dark:text-slate-400">
                     <tr>
                       <th className="px-3 py-2.5">Nomor &amp; Nama Ruang</th>
                       <th className="px-3 py-2.5">Ambil Jumlah Siswa dari Kelas</th>
                       <th className="px-3 py-2.5">Kapasitas Ruang (Bisa Diubah)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {Array.from({ length: roomSlotCount }, (_, idx) => idx + 1).map((roomNum) => {
                       const assignedClasses = roomToClasses.get(roomNum) ?? [];
                       const primaryClass = assignedClasses[0] ?? '';
@@ -596,7 +596,7 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                                 onChange={(e) =>
                                   setRoomNameOverrides((prev) => ({ ...prev, [roomNum]: e.target.value }))
                                 }
-                                className="w-40 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
+                                className="w-40 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                               />
                             </div>
                           </td>
@@ -618,7 +618,7 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                               <select
                                 value={primaryClass}
                                 onChange={(e) => handleRoomPickClass(roomNum, e.target.value)}
-                                className="w-full max-w-[260px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
+                                className="w-full max-w-[260px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                               >
                                 <option value="">-- Kosong / Tidak diambil --</option>
                                 {classStats.map((cls) => {
@@ -651,9 +651,9 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                                     (e.target as HTMLInputElement).blur();
                                   }
                                 }}
-                                className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono-num text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none"
+                                className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono-num text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                               />
-                              <span className="text-xs text-slate-500">
+                              <span className="text-xs text-slate-500 dark:text-slate-400">
                                 kursi
                                 {autoCap > 0 && effectiveCap !== autoCap ? ` (asal ${autoCap})` : ''}
                               </span>
@@ -667,14 +667,14 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
               )}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
                 <span>
-                  Hasil Pemetaan: <strong className="font-mono-num text-slate-900">{mappingTotalRooms} ruang</strong>
+                  Hasil Pemetaan: <strong className="font-mono-num text-slate-900 dark:text-slate-100">{mappingTotalRooms} ruang</strong>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>
-                  Total Kapasitas: <strong className="font-mono-num text-slate-900">{mappingTotalCapacity} kursi</strong>
+                  Total Kapasitas: <strong className="font-mono-num text-slate-900 dark:text-slate-100">{mappingTotalCapacity} kursi</strong>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span
@@ -690,7 +690,7 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setExtraRoomSlots((n) => n + 1)}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Tambah Slot Ruang
@@ -720,31 +720,31 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left Manual Add Forms (No class required) */}
         <div className="space-y-5 lg:col-span-4">
-          <form onSubmit={handleAddSingle} className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900">
-            <h2 className="text-base font-bold text-slate-900">Tambah 1 Ruangan</h2>
-            <p className="mt-1 text-xs text-slate-600">
+          <form onSubmit={handleAddSingle} className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Tambah 1 Ruangan</h2>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               Tambahkan ruangan bebas tanpa harus memilih kelas terlebih dahulu.
             </p>
             <div className="mt-4 space-y-3">
               <div>
-                <label className="block text-sm font-medium text-slate-700">Nama Ruangan</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Ruangan</label>
                 <input
                   type="text"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Contoh: Ruang 01"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700">Kapasitas (Kursi)</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Kapasitas (Kursi)</label>
                 <input
                   type="number"
                   min={1}
                   max={200}
                   value={newCap}
                   onChange={(e) => setNewCap(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>
               <button
@@ -757,32 +757,32 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
             </div>
           </form>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900">
-            <h2 className="text-base font-bold text-slate-900">Tambah Banyak Ruangan Sekaligus</h2>
-            <p className="mt-1 text-xs text-slate-600">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Tambah Banyak Ruangan Sekaligus</h2>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               Membuat Ruang {String(rooms.length + 1).padStart(2, '0')} s/d Ruang {String(rooms.length + batchCount).padStart(2, '0')} secara langsung tanpa menentukan kelas, lalu kapasitas tiap ruang bisa diubah di tabel.
             </p>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700">Jumlah Ruang</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Jumlah Ruang</label>
                 <input
                   type="number"
                   min={1}
                   max={60}
                   value={batchCount}
                   onChange={(e) => setBatchCount(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700">Kapasitas Awal</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Kapasitas Awal</label>
                 <input
                   type="number"
                   min={1}
                   max={200}
                   value={batchCap}
                   onChange={(e) => setBatchCap(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>
             </div>
@@ -798,24 +798,24 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
         </div>
 
         {/* Right Active Rooms Table */}
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 lg:col-span-8">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-base font-bold text-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 lg:col-span-8 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Daftar Ruangan Ujian Aktif ({rooms.length})
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Nama ruangan dan kapasitas di tabel ini selalu bebas diubah kapan saja (tekan Enter atau klik di luar kotak untuk menyimpan).
             </p>
           </div>
 
           {rooms.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-500">
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
               Belum ada ruangan aktif. Gunakan pemetaan otomatis kelas di atas atau tambahkan ruangan langsung melalui form di sebelah kiri.
             </div>
           ) : (
-            <div className="mt-4 max-h-[500px] overflow-auto rounded-lg border border-slate-200">
+            <div className="mt-4 max-h-[500px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
               <table className="w-full text-left text-sm">
-                <thead className="sticky top-0 bg-slate-50 text-xs font-semibold text-slate-600">
+                <thead className="sticky top-0 bg-slate-50 text-xs font-semibold text-slate-600 dark:bg-slate-800/70 dark:text-slate-400">
                   <tr>
                     <th className="px-3 py-2.5">Urutan</th>
                     <th className="px-3 py-2.5">Nama Ruangan</th>
@@ -823,10 +823,10 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                     <th className="px-3 py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {rooms.map((r) => (
-                    <tr key={r.id} className="hover:bg-slate-50">
-                      <td className="px-3 py-2 font-mono-num text-slate-500">{r.urutan}</td>
+                    <tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                      <td className="px-3 py-2 font-mono-num text-slate-500 dark:text-slate-400">{r.urutan}</td>
                       <td className="px-3 py-2">
                         <input
                           key={`room-name-${r.id}-${r.nama}`}
@@ -840,7 +840,7 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                           }}
-                          className="w-full max-w-[220px] rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-medium focus:border-indigo-500 focus:outline-none"
+                          className="w-full max-w-[220px] rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-medium focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
                         />
                       </td>
                       <td className="px-3 py-2">
@@ -859,7 +859,7 @@ export const Step4RoomsView: React.FC<Step4RoomsViewProps> = ({
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                           }}
-                          className="w-24 rounded border border-slate-200 bg-white px-2.5 py-1.5 font-mono-num text-sm font-semibold focus:border-indigo-500 focus:outline-none"
+                          className="w-24 rounded border border-slate-200 bg-white px-2.5 py-1.5 font-mono-num text-sm font-semibold focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
                         />
                       </td>
                       <td className="px-3 py-2 text-right">

@@ -31,7 +31,7 @@ export const BackupRestoreView: React.FC<BackupRestoreViewProps> = ({ onRestored
     setErrMsg(null);
     await api.backupNow();
     await loadData();
-    setMsg('Cadangan database berhasil dibuat.');
+    setMsg('Backup berhasil dibuat.');
   };
 
   const handleConfirmRestoreExisting = async () => {
@@ -42,7 +42,7 @@ export const BackupRestoreView: React.FC<BackupRestoreViewProps> = ({ onRestored
       await api.restoreFromExisting(fname);
       await loadData();
       await onRestored();
-      setMsg(`Database berhasil dipulihkan dari ${fname}.`);
+      setMsg(`Database dipulihkan dari ${fname}.`);
     } catch (e: any) {
       setErrMsg(e.message || 'Gagal memulihkan database.');
     }
@@ -63,46 +63,46 @@ export const BackupRestoreView: React.FC<BackupRestoreViewProps> = ({ onRestored
       if (ok) {
         await loadData();
         await onRestored();
-        setMsg('Database berhasil dipulihkan dari file backup pilihan Anda.');
+        setMsg('Database dipulihkan.');
       }
     } catch (e: any) {
-      setErrMsg(e.message || 'File bukan backup database SIMPU yang valid.');
+      setErrMsg(e.message || 'File backup tidak valid.');
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Backup & Restore Database</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Buat cadangan database secara manual kapan saja melalui tombol Backup Sekarang, atau pulihkan dari file backup .db.
+          <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">Backup &amp; Restore</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Cadangkan atau pulihkan file database (.db) secara manual.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleBackupNow}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 whitespace-nowrap"
           >
-            <Download className="h-4 w-4" />
-            Backup Sekarang (.db)
+            <Download className="h-3.5 w-3.5" />
+            Backup Sekarang
           </button>
 
           {api.isElectron() ? (
             <button
               type="button"
               onClick={handleConfirmRestoreFile}
-              className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-amber-700 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"
             >
-              <Upload className="h-4 w-4" />
-              Restore dari File .db
+              <Upload className="h-3.5 w-3.5" />
+              Restore File .db
             </button>
           ) : (
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-amber-700 whitespace-nowrap">
-              <Upload className="h-4 w-4" />
-              Restore dari File .db
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap">
+              <Upload className="h-3.5 w-3.5" />
+              Restore File .db
               <input type="file" accept=".db" onChange={handlePickFileForRestore} className="hidden" />
             </label>
           )}
@@ -110,80 +110,69 @@ export const BackupRestoreView: React.FC<BackupRestoreViewProps> = ({ onRestored
       </div>
 
       {msg && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{msg}</span>
         </div>
       )}
       {errMsg && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
           {errMsg}
         </div>
       )}
 
       {meta && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
-          <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-              <FolderOpen className="h-5 w-5" />
-            </div>
-            <div className="text-xs leading-relaxed text-slate-600">
-              <div>
-                <strong className="text-slate-900">Lokasi Penyimpanan Database:</strong>{' '}
-                <span className="font-mono-num text-indigo-700">{meta.dataDir}</span>
-              </div>
-              <div className="mt-1">
-                <strong className="text-slate-900">Folder File Backup Manual:</strong>{' '}
-                <span className="font-mono-num text-slate-700">{meta.backupDir}</span>
-              </div>
-              <div className="mt-1 text-slate-500">
-                Untuk mewariskan atau memindahkan semua data ke komputer lain, cukup klik <strong className="text-slate-800">Backup Sekarang</strong>, salin 1 file <span className="font-mono-num font-semibold text-slate-800">.db</span> tersebut ke flashdisk, lalu gunakan <strong className="text-slate-800">Restore dari File .db</strong> di komputer baru.
-              </div>
-            </div>
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+          <FolderOpen className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+          <div className="min-w-0 truncate">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">Folder: </span>
+            <span className="font-mono-num">{meta.backupDir}</span>
           </div>
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <DatabaseBackup className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-base font-bold text-slate-900">
-            Daftar Cadangan Database ({backups.length} file)
+      <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+          <DatabaseBackup className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            Riwayat Backup ({backups.length})
           </h2>
         </div>
 
         {backups.length === 0 ? (
-          <div className="py-10 text-center text-sm text-slate-500">Belum ada file backup tersimpan.</div>
+          <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+            Belum ada file backup.
+          </div>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+          <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold text-slate-600">
+              <thead className="border-b border-slate-100 bg-slate-50 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
                 <tr>
-                  <th className="px-4 py-2.5">Nama File Backup</th>
-                  <th className="px-4 py-2.5">Ukuran</th>
-                  <th className="px-4 py-2.5">Waktu Dibuat</th>
-                  <th className="px-4 py-2.5 text-right">Pulihkan</th>
+                  <th className="px-4 py-2">File</th>
+                  <th className="px-4 py-2">Ukuran</th>
+                  <th className="px-4 py-2">Waktu</th>
+                  <th className="px-4 py-2 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {backups.map((b) => (
-                  <tr key={b.filename} className="hover:bg-slate-50">
-                    <td className="px-4 py-2.5 font-mono-num font-medium text-slate-900">
+                  <tr key={b.filename} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td className="px-4 py-2 font-mono-num text-xs font-medium text-slate-900 dark:text-slate-100">
                       {b.filename}
                     </td>
-                    <td className="px-4 py-2.5 font-mono-num text-xs text-slate-600">
+                    <td className="px-4 py-2 font-mono-num text-xs text-slate-600 dark:text-slate-400">
                       {(b.sizeBytes / 1024).toFixed(1)} KB
                     </td>
-                    <td className="px-4 py-2.5 font-mono-num text-xs text-slate-600">
+                    <td className="px-4 py-2 font-mono-num text-xs text-slate-600 dark:text-slate-400">
                       {new Date(b.createdAt).toLocaleString('id-ID')}
                     </td>
-                    <td className="px-4 py-2.5 text-right">
+                    <td className="px-4 py-2 text-right">
                       <button
                         type="button"
                         onClick={() => setRestoreTargetFilename(b.filename)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
+                        <RotateCcw className="h-3 w-3" />
                         Restore
                       </button>
                     </td>
@@ -197,18 +186,18 @@ export const BackupRestoreView: React.FC<BackupRestoreViewProps> = ({ onRestored
 
       <ConfirmDialog
         open={Boolean(restoreTargetFilename)}
-        title="Restore Database dari Backup?"
-        message={`Yakin? Data saat ini akan diganti dengan cadangan "${restoreTargetFilename}". Sistem tetap membuat salinan pengaman sebelum restore.`}
-        confirmLabel="Ya, Restore Sekarang"
+        title="Restore Database?"
+        message={`Ganti data saat ini dengan "${restoreTargetFilename}"?`}
+        confirmLabel="Restore"
         onConfirm={handleConfirmRestoreExisting}
         onCancel={() => setRestoreTargetFilename(null)}
       />
 
       <ConfirmDialog
         open={Boolean(pendingFile)}
-        title="Restore Database dari File Eksternal?"
-        message={`Yakin ingin memulihkan seluruh data aplikasi dari file "${pendingFile?.name}"? Data lama saat ini akan diganti.`}
-        confirmLabel="Ya, Restore File Ini"
+        title="Restore dari File?"
+        message={`Pulihkan seluruh data dari "${pendingFile?.name}"?`}
+        confirmLabel="Restore"
         onConfirm={handleConfirmRestoreFile}
         onCancel={() => setPendingFile(null)}
       />

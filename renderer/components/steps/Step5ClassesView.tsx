@@ -65,10 +65,10 @@ export const Step5ClassesView: React.FC<Step5ClassesViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             Langkah 5: Pengaturan Reguler &amp; Santri (Opsional)
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Tandai kelas mana saja yang menjadi kelompok Santri. Jika tidak ada yang ditandai, semua kelas diperlakukan sebagai Reguler.
           </p>
         </div>
@@ -84,14 +84,14 @@ export const Step5ClassesView: React.FC<Step5ClassesViewProps> = ({
 
       {/* Explanation & Summary */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-5 text-slate-900">
+        <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-5 text-slate-900 dark:text-slate-100">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-violet-950">Grup Santri</span>
             <span className="font-mono-num text-lg font-bold text-violet-700">
               {specialList.length} kelas
             </span>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             Kelas yang ditandai Santri hanya akan dipasangkan dengan sesama Santri dari tingkat berbeda.
           </p>
           <div className="mt-2 font-mono-num text-xs font-semibold text-violet-900">
@@ -99,14 +99,14 @@ export const Step5ClassesView: React.FC<Step5ClassesViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-5 text-slate-900">
+        <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-5 text-slate-900 dark:text-slate-100">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-sky-950">Grup Reguler</span>
             <span className="font-mono-num text-lg font-bold text-sky-700">
               {regularList.length} kelas
             </span>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             Kelompok Reguler hanya dipasangkan dengan sesama Reguler dari tingkat berbeda dan tidak bercampur dengan Santri.
           </p>
           <div className="mt-2 font-mono-num text-xs font-semibold text-sky-900">
@@ -125,7 +125,7 @@ export const Step5ClassesView: React.FC<Step5ClassesViewProps> = ({
       )}
 
       {classes.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
           Belum ada kelas terdeteksi. Silakan import peserta di Langkah 2 terlebih dahulu.
         </div>
       ) : (
@@ -135,13 +135,13 @@ export const Step5ClassesView: React.FC<Step5ClassesViewProps> = ({
             if (levelClasses.length === 0) return null;
 
             return (
-              <div key={lvl} className="rounded-xl border border-slate-200 bg-white p-6">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div key={lvl} className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
                   <div className="flex items-center gap-2">
                     <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
-                    <h2 className="text-base font-bold text-slate-900">Tingkat {lvl}</h2>
+                    <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Tingkat {lvl}</h2>
                   </div>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     <span className="font-mono-num font-semibold">{levelClasses.length}</span> kelas terdeteksi
                   </span>
                 </div>
@@ -158,7 +158,7 @@ export const Step5ClassesView: React.FC<Step5ClassesViewProps> = ({
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono-num text-lg font-bold text-slate-900">
+                          <span className="font-mono-num text-lg font-bold text-slate-900 dark:text-slate-100">
                             {row.kelas}
                           </span>
                           <span
@@ -171,7 +171,7 @@ export const Step5ClassesView: React.FC<Step5ClassesViewProps> = ({
                             {row.isKhusus ? 'Santri' : 'Reguler'}
                           </span>
                         </div>
-                        <div className="mt-1 font-mono-num text-xs text-slate-600">
+                        <div className="mt-1 font-mono-num text-xs text-slate-600 dark:text-slate-400">
                           {row.total} siswa (L: {row.countL}, P: {row.countP})
                         </div>
                       </div>

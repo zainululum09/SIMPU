@@ -517,30 +517,39 @@ describe('Schedule & Subject Class Applicability', () => {
     }
   });
 
-  it('seeds SMP IBNU AQIL profile, bundled kop/logo/ttd assets, and skips empty rooms on per-jam Daftar Hadir', async () => {
+  it('starts with empty events and students without seeding dummy data, and skips empty rooms on per-jam Daftar Hadir', async () => {
     const { seedInitialDataIfEmpty } = await import('../../main/seed');
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'simpu-seed-test-'));
     const examDb = new ExamDatabase(tmpDir);
     try {
       seedInitialDataIfEmpty(examDb);
       const svc = new ExamService(examDb);
-      const school = svc.getSchoolSettings();
-      expect(school.nama_sekolah).toBe('SMP IBNU AQIL');
-      expect(school.npsn).toBe('20231052');
-      expect(school.nama_kepsek).toBe('ADE IRAWAN, S.Pd.I.');
-      expect(school.nip_kepsek).toBe('');
-      expect(school.nuptk_kepsek).toBe('5760762663200022');
-      expect(school.kop_mode).toBe('utuh');
-      expect(school.kop_utuh_path).toBe('seed_kop_utuh.png');
-      expect(fs.existsSync(path.join(examDb.uploadsDir, 'seed_kop_utuh.png'))).toBe(true);
+      expect(svc.listEvents()).toHaveLength(0);
+      expect(svc.listMasterStudents()).toHaveLength(0);
 
-      const events = svc.listEvents();
-      expect(events.length).toBe(1);
-      const evId = events[0].id;
-      expect(svc.listStudents(evId).length).toBe(454);
+      // Manually create event & Santri class to verify per-jam Daftar Hadir skips empty rooms
+      const ev = svc.createEvent({
+        nama: 'ASAS Uji',
+        jenis: 'ASAS',
+        tahun_ajaran: '2026/2027',
+        semester: 'Ganjil',
+        tanggal_mulai: '2026-12-07',
+        tanggal_selesai: '2026-12-12',
+      });
+      svc.createStudent(ev.id, { nama: 'Santri Satu', kelas: '9H', jk: 'L', nisn: '9001' });
+      svc.createStudent(ev.id, { nama: 'Reguler Satu', kelas: '9A', jk: 'L', nisn: '9002' });
+      svc.setClassKhusus(ev.id, '9H', true, false);
+      const r1 = svc.createRoom(ev.id, { nama: 'Ruang 01', kapasitas: 10 });
+      const r2 = svc.createRoom(ev.id, { nama: 'Ruang 02', kapasitas: 10 });
+      const stu = svc.listStudents(ev.id);
+      examDb.db
+        .prepare('INSERT INTO room_assignments (event_id, student_id, room_id, meja_no, kursi_no) VALUES (?, ?, ?, 1, 1)')
+        .run(ev.id, stu.find((s) => s.kelas === '9H')!.id, r1.id);
+      examDb.db
+        .prepare('INSERT INTO room_assignments (event_id, student_id, room_id, meja_no, kursi_no) VALUES (?, ?, ?, 1, 1)')
+        .run(ev.id, stu.find((s) => s.kelas === '9A')!.id, r2.id);
 
-      // Tambah mapel khusus Santri saja -> hanya ruang berisi kelas 7H/8H/9H yang masuk Daftar Hadir per jam
-      svc.createSchedule(evId, {
+      svc.createSchedule(ev.id, {
         tanggal: '2026-12-12',
         jam_ke: 1,
         tingkat: 9,
@@ -548,7 +557,7 @@ describe('Schedule & Subject Class Applicability', () => {
         target_grup: 'KHUSUS',
       });
       const pdfBytes = await svc.generateDaftarHadirPdfForEvent(
-        evId,
+        ev.id,
         'Sabtu',
         '2026-12-12',
         undefined,
@@ -605,24 +614,19 @@ describe('Schedule & Subject Class Applicability', () => {
     }
   });
 
-  it('runs initial seed only once even after all events are deleted', async () => {
+  it('keeps database empty across repeated launches when no events exist', async () => {
     const { seedInitialDataIfEmpty } = await import('../../main/seed');
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'simpu-seed-once-'));
     const examDb = new ExamDatabase(tmpDir);
     try {
       seedInitialDataIfEmpty(examDb);
       const svc = new ExamService(examDb);
-      const initialEvents = svc.listEvents();
-      expect(initialEvents.length).toBe(1);
-
-      // Delete all events, then simulate reopening app by calling seedInitialDataIfEmpty again
-      for (const ev of initialEvents) {
-        svc.deleteEvent(ev.id);
-      }
       expect(svc.listEvents().length).toBe(0);
+      expect(svc.listMasterStudents().length).toBe(0);
 
       seedInitialDataIfEmpty(examDb);
       expect(svc.listEvents().length).toBe(0);
+      expect(svc.listMasterStudents().length).toBe(0);
     } finally {
       examDb.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -990,6 +994,41 @@ describe('Schedule & Subject Class Applicability', () => {
       expect(Buffer.from(praktikPdf.slice(0, 5)).toString('ascii')).toBe('%PDF-');
       void s7;
       void s9a;
+    } finally {
+      examDb.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('filters Praktik subjects accurately by Semua, Reguler, and Santri targets', async () => {
+    const { filterPraktikSubjectsForStudent } = await import('../validation');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'simpu-praktik-target-'));
+    const examDb = new ExamDatabase(tmpDir);
+    try {
+      const svc = new ExamService(examDb);
+      const saved = svc.savePraktikConfig({
+        subjectItems: [
+          { nama: 'IPA', target: 'SEMUA' },
+          { nama: 'Prakarya Reguler', target: 'REGULER' },
+          { nama: 'Tahfidz', target: 'SANTRI' },
+        ],
+      });
+      expect(saved.subjectItems).toHaveLength(3);
+      expect(saved.subjects).toEqual(['IPA', 'Prakarya Reguler', 'Tahfidz']);
+      expect(filterPraktikSubjectsForStudent(saved.subjectItems!, false)).toEqual([
+        'IPA',
+        'Prakarya Reguler',
+      ]);
+      expect(filterPraktikSubjectsForStudent(saved.subjectItems!, true)).toEqual([
+        'IPA',
+        'Tahfidz',
+      ]);
+
+      svc.createMasterStudent({ nama: 'Siswa Reg', kelas: '9A', jk: 'L', nisn: '1001', is_khusus: false });
+      svc.createMasterStudent({ nama: 'Siswa Santri', kelas: '9H', jk: 'L', nisn: '1002', is_khusus: true });
+
+      const pdfBytes = await svc.generateKartuPraktikPdfForModule({ sourceType: 'master' });
+      expect(Buffer.from(pdfBytes.slice(0, 5)).toString('ascii')).toBe('%PDF-');
     } finally {
       examDb.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });

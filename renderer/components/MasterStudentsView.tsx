@@ -509,9 +509,9 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-12">
+      <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-12 dark:border-slate-700 dark:bg-slate-900">
         <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
-        <span className="ml-2.5 text-sm font-medium text-slate-600">Memuat Master Siswa Tahunan...</span>
+        <span className="ml-2.5 text-sm font-medium text-slate-600 dark:text-slate-400">Memuat Master Siswa Tahunan...</span>
       </div>
     );
   }
@@ -521,11 +521,11 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Master Siswa Tahunan (Kelas 7, 8 &amp; 9)
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Impor data siswa cukup <span className="font-semibold text-slate-800">1× per tahun ajaran</span>. Kelola mutasi masuk/keluar, status Santri per kelas, dan pas foto di sini—event ujian cukup menyinkronkan data dari Master.
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Impor data siswa cukup <span className="font-semibold text-slate-800 dark:text-slate-200">1× per tahun ajaran</span>. Kelola mutasi masuk/keluar, status Santri per kelas, dan pas foto di sini—event ujian cukup menyinkronkan data dari Master.
           </p>
         </div>
 
@@ -551,27 +551,27 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
 
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-medium text-slate-500">Total Master Siswa</div>
-          <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900">{counts.total}</div>
-          <div className="mt-0.5 text-xs text-slate-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Master Siswa</div>
+          <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900 dark:text-slate-100">{counts.total}</div>
+          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             {classes.length} rombel · {counts.photos} pas foto
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-medium text-slate-500">Tingkat 7</div>
-          <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900">{counts.g7}</div>
-          <div className="mt-0.5 text-xs text-slate-500">ASTS / ASAS / ASAT</div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Tingkat 7</div>
+          <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900 dark:text-slate-100">{counts.g7}</div>
+          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">ASTS / ASAS / ASAT</div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-medium text-slate-500">Tingkat 8</div>
-          <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900">{counts.g8}</div>
-          <div className="mt-0.5 text-xs text-slate-500">ASTS / ASAS / ASAT</div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Tingkat 8</div>
+          <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900 dark:text-slate-100">{counts.g8}</div>
+          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">ASTS / ASAS / ASAT</div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-medium text-slate-500">Tingkat 9</div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Tingkat 9</div>
           <div className="mt-1 font-mono-num text-2xl font-bold text-indigo-700">{counts.g9}</div>
-          <div className="mt-0.5 text-xs text-slate-500">ASTS / ASAS / ASAJ &amp; Praktik</div>
+          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">ASTS / ASAS / ASAJ &amp; Praktik</div>
         </div>
       </div>
 
@@ -597,22 +597,22 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
 
       {/* Import Excel & Salin dari Event */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 xl:col-span-8">
+        <section className="rounded-xl border border-slate-200 bg-white p-5 xl:col-span-8 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Impor Excel Master Siswa</h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Impor Excel Master Siswa</h2>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 Mendukung unggah awal tahun (centang ganti semua) atau impor susulan siswa mutasi masuk (hilangkan centang).
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={replaceExisting}
                   onChange={(e) => setReplaceExisting(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 accent-indigo-600 dark:border-slate-700"
                 />
                 Ganti seluruh Master lama
               </label>
@@ -632,10 +632,10 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
           </div>
 
           {preview && (
-            <div className="mt-5 border-t border-slate-200 pt-5">
+            <div className="mt-5 border-t border-slate-200 pt-5 dark:border-slate-700">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">Pratinjau: {selectedFilename}</h3>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Pratinjau: {selectedFilename}</h3>
                   <div className="mt-1 flex items-center gap-2 text-xs">
                     <span className="font-semibold text-emerald-700 font-mono-num">
                       Valid: {preview.validCount}
@@ -689,9 +689,9 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
                 </div>
               )}
 
-              <div className="mt-3 max-h-60 overflow-auto rounded-lg border border-slate-200">
+              <div className="mt-3 max-h-60 overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-100 text-slate-700">
+                  <thead className="sticky top-0 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     <tr>
                       <th className="px-3 py-2">Baris</th>
                       <th className="px-3 py-2">NISN</th>
@@ -702,13 +702,13 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
                       <th className="px-3 py-2">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {preview.rows.slice(0, 150).map((row, idx) => (
                       <tr key={idx} className={row.isValid ? 'bg-white' : 'bg-red-50/70'}>
                         <td className="px-3 py-1.5 font-mono-num">{row.rowNumber}</td>
                         <td className="px-3 py-1.5 font-mono-num">{row.nisn || '-'}</td>
                         <td className="px-3 py-1.5 font-mono-num">{row.nipd || '-'}</td>
-                        <td className="px-3 py-1.5 font-medium text-slate-900">{row.nama || '-'}</td>
+                        <td className="px-3 py-1.5 font-medium text-slate-900 dark:text-slate-100">{row.nama || '-'}</td>
                         <td className="px-3 py-1.5">{row.jk ?? '-'}</td>
                         <td className="px-3 py-1.5 font-mono-num">{row.kelas || '-'}</td>
                         <td className="px-3 py-1.5">
@@ -728,13 +728,13 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
         </section>
 
         {/* Pull from existing Event */}
-        <section className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 xl:col-span-4">
+        <section className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 xl:col-span-4 dark:border-slate-700 dark:bg-slate-900">
           <div>
             <div className="flex items-center gap-2">
               <Database className="h-4 w-4 text-indigo-600" />
-              <h2 className="text-base font-bold text-slate-900">Salin dari Event DB</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Salin dari Event DB</h2>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               Jika data peserta sudah diimpor di salah satu event, salin langsung ke Master Siswa beserta status Santri dan fotonya.
             </p>
           </div>
@@ -743,7 +743,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
             <select
               value={pullEventId}
               onChange={(e) => setPullEventId(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             >
               {events.length === 0 && <option value={0}>Belum ada event</option>}
               {events.map((ev) => (
@@ -756,7 +756,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
               type="button"
               disabled={!pullEventId || Boolean(busyLabel)}
               onClick={() => setConfirmPullOpen(true)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-900 disabled:opacity-50 dark:border-slate-700"
             >
               <Database className="h-3.5 w-3.5" />
               Salin Event ke Master Siswa
@@ -767,12 +767,12 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
 
       {/* Default Class Status: Reguler / Santri */}
       {classes.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Pengaturan Bawaan Kelas Reguler / Santri</h2>
-              <p className="text-xs text-slate-500">
-                Klik kelas untuk menandai sebagai kelas <span className="font-semibold text-slate-700">Santri</span> atau <span className="font-semibold text-slate-700">Reguler</span>. Pengaturan ini otomatis terbawa saat menyinkronkan ke event baru.
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Pengaturan Bawaan Kelas Reguler / Santri</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Klik kelas untuk menandai sebagai kelas <span className="font-semibold text-slate-700 dark:text-slate-300">Santri</span> atau <span className="font-semibold text-slate-700 dark:text-slate-300">Reguler</span>. Pengaturan ini otomatis terbawa saat menyinkronkan ke event baru.
               </p>
             </div>
           </div>
@@ -792,7 +792,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
               >
                 <div className="flex w-full items-center justify-between gap-1">
                   <span className="font-mono-num text-sm font-bold">{cls.kelas}</span>
-                  <span className="font-mono-num text-xs text-slate-500">{cls.total}</span>
+                  <span className="font-mono-num text-xs text-slate-500 dark:text-slate-400">{cls.total}</span>
                 </div>
                 <span
                   className={`mt-1 text-[11px] font-semibold ${
@@ -809,24 +809,24 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
 
       {/* Bulk Upload Pas Foto Master */}
       {students.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-indigo-600">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-indigo-600 dark:border-slate-700 dark:bg-slate-800/70">
                 <Camera className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   Arsip Pas Foto Master ({' '}
                   <span className="font-mono-num text-indigo-700">
                     {counts.photos}/{counts.total}
                   </span>{' '}
                   terunggah)
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   Foto di Master Siswa otomatis terbawa ke Event ASAJ saat sinkronisasi. Unggah massal{' '}
-                  <code className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono-num font-semibold text-slate-800">.zip</code>{' '}
-                  dengan nama file <code className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono-num font-semibold text-indigo-700">nisn.jpg</code>.
+                  <code className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono-num font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">.zip</code>{' '}
+                  dengan nama file <code className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono-num font-semibold text-indigo-700 dark:border-slate-700 dark:bg-slate-800/70">nisn.jpg</code>.
                 </p>
               </div>
             </div>
@@ -849,7 +849,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
           </div>
 
           {zipResult && (
-            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
+            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
               <div className="flex items-center gap-3 font-semibold">
                 <span className="text-emerald-700 font-mono-num">Cocok: {zipResult.uploadedCount} foto</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
@@ -858,7 +858,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
                 </span>
               </div>
               {zipResult.unmatchedFiles.length > 0 && (
-                <ul className="mt-2 max-h-24 space-y-1 overflow-y-auto border-t border-slate-200 pt-2 text-slate-600">
+                <ul className="mt-2 max-h-24 space-y-1 overflow-y-auto border-t border-slate-200 pt-2 text-slate-600 dark:border-slate-700 dark:text-slate-400">
                   {zipResult.unmatchedFiles.slice(0, 20).map((f, i) => (
                     <li key={i} className="font-mono-num">
                       {f.filename} — <span className="font-sans text-amber-700">{f.reason}</span>
@@ -886,7 +886,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
             value={tingkatFilter}
             onChange={(e) => setTingkatFilter(e.target.value as 'ALL' | '7' | '8' | '9')}
             aria-label="Filter tingkat"
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
             <option value="ALL">Semua Tingkat</option>
             <option value="7">Kelas 7 ({counts.g7})</option>
@@ -898,7 +898,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
             aria-label="Filter kelas"
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
             <option value="ALL">Semua Kelas ({uniqueClasses.length})</option>
             {uniqueClasses.map((k) => (
@@ -912,7 +912,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
             value={genderFilter}
             onChange={(e) => setGenderFilter(e.target.value as 'ALL' | 'L' | 'P')}
             aria-label="Filter jenis kelamin"
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
             <option value="ALL">Semua JK</option>
             <option value="L">Laki-laki (L)</option>
@@ -922,11 +922,11 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
       )}
 
       {/* Master Students Table */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Daftar Master Siswa (<span className="font-mono-num">{students.length}</span>)
             </h2>
           </div>
@@ -976,11 +976,11 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
         </div>
 
         {students.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">
+          <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
             Master Siswa masih kosong. Impor file Excel seluruh siswa (Kelas 7, 8, 9) di atas, atau salin dari event yang sudah ada.
           </div>
         ) : filteredStudents.length === 0 ? (
-          <div className="py-10 text-center text-sm text-slate-500">
+          <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
             <div>Tidak ada siswa yang cocok dengan filter pencarian.</div>
             <button
               type="button"
@@ -992,9 +992,9 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="mt-4 max-h-[480px] overflow-auto rounded-lg border border-slate-200">
+          <div className="mt-4 max-h-[480px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold text-slate-600">
+              <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold text-slate-600 dark:bg-slate-800/70 dark:text-slate-400">
                 <tr>
                   <th className="w-10 px-3 py-2.5 text-center">
                     <input
@@ -1002,7 +1002,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
                       checked={allVisibleSelected}
                       onChange={toggleSelectAllVisible}
                       aria-label="Pilih semua siswa yang tampil"
-                      className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-indigo-600"
+                      className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-indigo-600 dark:border-slate-700"
                     />
                   </th>
                   <th className="px-3 py-2.5">No</th>
@@ -1018,7 +1018,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
                   <th className="px-3 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {visibleStudents.map((s, idx) => {
                   const thumbUrl = photoMap[s.id];
                   const isBusy = photoBusyId === s.id;
@@ -1034,37 +1034,37 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
                           checked={isSelected}
                           onChange={() => toggleSelectOne(s.id)}
                           aria-label={`Pilih ${s.nama}`}
-                          className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-indigo-600"
+                          className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-indigo-600 dark:border-slate-700"
                         />
                       </td>
-                      <td className="px-3 py-2 font-mono-num text-xs text-slate-500">{idx + 1}</td>
+                      <td className="px-3 py-2 font-mono-num text-xs text-slate-500 dark:text-slate-400">{idx + 1}</td>
                       <td className="px-3 py-2">
                         {thumbUrl ? (
                           <img
                             src={thumbUrl}
                             alt={`Foto ${s.nama}`}
                             referrerPolicy="no-referrer"
-                            className="h-10 w-8 rounded border border-slate-200 object-cover"
+                            className="h-10 w-8 rounded border border-slate-200 object-cover dark:border-slate-700"
                           />
                         ) : (
-                          <div className="flex h-10 w-8 items-center justify-center rounded border border-dashed border-slate-300 bg-slate-50 text-slate-400">
+                          <div className="flex h-10 w-8 items-center justify-center rounded border border-dashed border-slate-300 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70">
                             <User className="h-4 w-4" />
                           </div>
                         )}
                       </td>
-                      <td className="px-3 py-2 font-medium text-slate-900">{s.nama}</td>
-                      <td className="px-3 py-2 text-xs text-slate-600">
+                      <td className="px-3 py-2 font-medium text-slate-900 dark:text-slate-100">{s.nama}</td>
+                      <td className="px-3 py-2 text-xs text-slate-600 dark:text-slate-400">
                         {formatTempatTanggalLahir(s.tempat_lahir, s.tanggal_lahir)}
                       </td>
-                      <td className="px-3 py-2 font-mono-num font-semibold text-slate-800">{s.kelas}</td>
+                      <td className="px-3 py-2 font-mono-num font-semibold text-slate-800 dark:text-slate-200">{s.kelas}</td>
                       <td className="px-3 py-2 text-xs font-medium">
                         <span className={s.is_khusus === 1 ? 'text-violet-700 font-semibold' : 'text-slate-600'}>
                           {s.is_khusus === 1 ? 'Santri' : 'Reguler'}
                         </span>
                       </td>
                       <td className="px-3 py-2">{s.jk}</td>
-                      <td className="px-3 py-2 font-mono-num text-xs text-slate-600">{s.nisn || '-'}</td>
-                      <td className="px-3 py-2 font-mono-num text-xs text-slate-600">{s.nipd || '-'}</td>
+                      <td className="px-3 py-2 font-mono-num text-xs text-slate-600 dark:text-slate-400">{s.nisn || '-'}</td>
+                      <td className="px-3 py-2 font-mono-num text-xs text-slate-600 dark:text-slate-400">{s.nipd || '-'}</td>
                       <td className="px-3 py-2 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
                           <label className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
@@ -1121,7 +1121,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
               </tbody>
             </table>
             {filteredStudents.length > 250 && (
-              <div className="bg-slate-50 px-4 py-2 text-center text-xs text-slate-500">
+              <div className="bg-slate-50 px-4 py-2 text-center text-xs text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
                 Menampilkan 250 dari {filteredStudents.length} siswa yang cocok. Gunakan pencarian atau filter kelas.
               </div>
             )}
@@ -1132,15 +1132,15 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
       {/* Add / Edit Modal */}
       {formModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 text-slate-900 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 text-slate-900 shadow-xl dark:bg-slate-900 dark:text-slate-100">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {editingStudent ? 'Edit Data Siswa Master' : 'Tambah Siswa Mutasi Masuk (Master)'}
               </h3>
               <button
                 type="button"
                 onClick={() => setFormModalOpen(false)}
-                className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200"
+                className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1154,7 +1154,7 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Nama Lengkap <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -1163,13 +1163,13 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
                   value={formNama}
                   onChange={(e) => setFormNama(e.target.value)}
                   placeholder="Contoh: Ahmad Pratama"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Kelas <span className="text-rose-600">*</span>
                   </label>
                   <input
@@ -1178,17 +1178,17 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
                     value={formKelas}
                     onChange={(e) => setFormKelas(e.target.value)}
                     placeholder="Contoh: 7A, 8H, 9C"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Jenis Kelamin <span className="text-rose-600">*</span>
                   </label>
                   <select
                     value={formJk}
                     onChange={(e) => setFormJk(e.target.value as 'L' | 'P')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   >
                     <option value="L">Laki-laki (L)</option>
                     <option value="P">Perempuan (P)</option>
@@ -1198,63 +1198,63 @@ export const MasterStudentsView: React.FC<MasterStudentsViewProps> = ({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">NISN</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">NISN</label>
                   <input
                     type="text"
                     value={formNisn}
                     onChange={(e) => setFormNisn(e.target.value)}
                     placeholder="Opsional"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">NIPD</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">NIPD</label>
                   <input
                     type="text"
                     value={formNipd}
                     onChange={(e) => setFormNipd(e.target.value)}
                     placeholder="Opsional"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono-num text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Tempat Lahir</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Tempat Lahir</label>
                   <input
                     type="text"
                     value={formTempatLahir}
                     onChange={(e) => setFormTempatLahir(e.target.value)}
                     placeholder="Contoh: Bogor"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Tanggal Lahir</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Tanggal Lahir</label>
                   <input
                     type="text"
                     value={formTanggalLahir}
                     onChange={(e) => setFormTanggalLahir(e.target.value)}
                     placeholder="YYYY-MM-DD"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
 
               {!editingStudent && (
-                <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
                   <input
                     type="checkbox"
                     checked={formIsKhusus}
                     onChange={(e) => setFormIsKhusus(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600 dark:border-slate-700"
                   />
                   Tandai sebagai kelas Santri (jika kelas belum terdaftar)
                 </label>
               )}
 
-              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setFormModalOpen(false)}

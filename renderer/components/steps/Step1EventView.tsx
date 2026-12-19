@@ -117,8 +117,8 @@ export const Step1EventView: React.FC<Step1EventViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Langkah 1: Buat atau Pilih Event Ujian</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Langkah 1: Buat atau Pilih Event Ujian</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Setiap event menyimpan peserta, ruangan, kelompok Santri, jadwal, dan hasil distribusi secara terpisah.
           </p>
         </div>
@@ -138,10 +138,10 @@ export const Step1EventView: React.FC<Step1EventViewProps> = ({
         {/* Form Buat / Edit Event */}
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5"
+          className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5 dark:border-slate-700 dark:bg-slate-900"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-base font-bold text-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               {editingId ? 'Ubah Detail Event' : 'Buat Event Ujian Baru'}
             </h2>
             {editingId && (
@@ -164,19 +164,19 @@ export const Step1EventView: React.FC<Step1EventViewProps> = ({
 
           <div className="mt-4 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Nama Event Ujian</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Event Ujian</label>
               <input
                 type="text"
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
                 placeholder="Contoh: ASAS Semester Genap 2026/2027"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none dark:border-slate-700"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">Jenis Ujian</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Jenis Ujian</label>
               <select
                 value={jenis}
                 onChange={(e) => {
@@ -186,7 +186,7 @@ export const Step1EventView: React.FC<Step1EventViewProps> = ({
                     setSemester('Genap');
                   }
                 }}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none dark:border-slate-700"
               >
                 {JENIS_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -203,22 +203,22 @@ export const Step1EventView: React.FC<Step1EventViewProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-slate-700">Tahun Ajaran</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Tahun Ajaran</label>
                 <input
                   type="text"
                   value={tahunAjaran}
                   onChange={(e) => setTahunAjaran(e.target.value)}
                   placeholder="2026/2027"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none dark:border-slate-700"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700">Semester</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Semester</label>
                 <select
                   value={jenis === 'ASAJ' ? 'Genap' : semester}
                   onChange={(e) => setSemester(e.target.value)}
                   disabled={jenis === 'ASAJ'}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none disabled:bg-slate-100 disabled:text-slate-600"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none disabled:bg-slate-100 disabled:text-slate-600 dark:border-slate-700"
                 >
                   <option value="Ganjil">Ganjil</option>
                   <option value="Genap">Genap</option>
@@ -233,21 +233,21 @@ export const Step1EventView: React.FC<Step1EventViewProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-slate-700">Tanggal Mulai</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Tanggal Mulai</label>
                 <input
                   type="date"
                   value={tanggalMulai}
                   onChange={(e) => setTanggalMulai(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none dark:border-slate-700"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700">Tanggal Selesai</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Tanggal Selesai</label>
                 <input
                   type="date"
                   value={tanggalSelesai}
                   onChange={(e) => setTanggalSelesai(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none dark:border-slate-700"
                 />
               </div>
             </div>
@@ -264,13 +264,13 @@ export const Step1EventView: React.FC<Step1EventViewProps> = ({
         </form>
 
         {/* Daftar Event */}
-        <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7">
-          <h2 className="border-b border-slate-100 pb-3 text-base font-bold text-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7 dark:border-slate-700 dark:bg-slate-900">
+          <h2 className="border-b border-slate-100 pb-3 text-base font-bold text-slate-900 dark:border-slate-800 dark:text-slate-100">
             Daftar Event Tersimpan ({events.length})
           </h2>
 
           {events.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-500">
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
               Belum ada event ujian. Silakan buat event pertama melalui formulir di samping.
             </div>
           ) : (
@@ -287,7 +287,7 @@ export const Step1EventView: React.FC<Step1EventViewProps> = ({
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <span
                           className={`rounded border px-2 py-0.5 font-bold ${
                             isActive
@@ -302,8 +302,8 @@ export const Step1EventView: React.FC<Step1EventViewProps> = ({
                         <span aria-hidden="true">·</span>
                         <span>Semester {ev.semester}</span>
                       </div>
-                      <div className="mt-1.5 truncate text-base font-bold text-slate-900">{ev.nama}</div>
-                      <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-600">
+                      <div className="mt-1.5 truncate text-base font-bold text-slate-900 dark:text-slate-100">{ev.nama}</div>
+                      <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
                         <CalendarDays className="h-3.5 w-3.5 text-indigo-600" />
                         <span className="font-mono-num">
                           {ev.tanggal_mulai} s/d {ev.tanggal_selesai}

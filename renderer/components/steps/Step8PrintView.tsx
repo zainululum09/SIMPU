@@ -240,8 +240,8 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Langkah 8: Cetak Dokumen & Berkas Panitia</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Langkah 8: Cetak Dokumen & Berkas Panitia</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Semua dokumen dicetak dalam format PDF presisi siap kertas A4 standar (InkJet/Laser).
           </p>
         </div>
@@ -275,7 +275,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
           <button
             type="button"
             onClick={() => api.exportEventExcel(event.id)}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 whitespace-nowrap dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60"
           >
             <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
             Export Mentah Peserta (.xlsx)
@@ -290,17 +290,17 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
       )}
 
       {/* SECTION 1: KARTU PESERTA A6 (4 PER A4) + LIVE PREVIEW */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <CreditCard className="h-5 w-5 text-indigo-600" />
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {isAsaj
                   ? '1. Kartu Peserta ASAJ (Ukuran 10 × 7 cm Dua Sisi · 4 Kartu per A4)'
                   : '1. Kartu Peserta Ujian (Ukuran A6 · 4 Kartu per A4 + Garis Potong)'}
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isAsaj
                   ? 'Format khusus ASAJ (10 × 7 cm): sisi kiri memuat Logo Kiri + Logo Sekolah, Tahun Ajaran, Tempat/Tanggal Lahir, Pas Foto 2×3 cm & TTD Kepsek; sisi kanan memuat Jadwal Ujian.'
                   : 'Memuat kop sekolah, logo, jadwal ujian per tingkat dengan header UPPERCASE, dan tanda tangan Kepala Sekolah.'}
@@ -312,7 +312,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
             <select
               value={kartuMode}
               onChange={(e) => setKartuMode(e.target.value as 'all' | 'room' | 'class')}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
             >
               <option value="all">Semua Peserta ({students.length})</option>
               <option value="room">Per Ruangan</option>
@@ -323,7 +323,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
               <select
                 value={kartuRoomId}
                 onChange={(e) => setKartuRoomId(Number(e.target.value))}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
               >
                 {rooms.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -337,7 +337,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
               <select
                 value={kartuKelas}
                 onChange={(e) => setKartuKelas(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
               >
                 {uniqueClasses.map((k) => (
                   <option key={k} value={k}>
@@ -390,13 +390,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
         {previewStudent && (
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="space-y-3 lg:col-span-4">
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
                 Pratinjau Tampilan Kartu per Peserta:
               </label>
               <select
                 value={previewStudent.id}
                 onChange={(e) => setPreviewStudentId(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
               >
                 {students.slice(0, 120).map((s) => (
                   <option key={s.id} value={s.id}>
@@ -404,7 +404,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                   </option>
                 ))}
               </select>
-              <p className="text-xs leading-relaxed text-slate-500">
+              <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 {isAsaj
                   ? 'Tampilan di samping adalah simulasi proporsional Kartu Peserta ASAJ (10 × 7 cm per sisi, Pas Foto 2 × 3 cm). Pada file PDF, 4 kartu lipat disusun vertikal per halaman A4 lengkap dengan garis lipat & garis potong.'
                   : 'Tampilan di samping adalah simulasi proporsional Kartu A6 (105 × 148 mm). Pada file PDF, 4 kartu otomatis disusun 2×2 dalam satu lembar A4 lengkap dengan garis potong dan stempel ruang.'}
@@ -438,11 +438,11 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
 
                   return (
                     <div
-                      className="mx-auto flex w-[760px] items-stretch gap-2 text-slate-900"
+                      className="mx-auto flex w-[760px] items-stretch gap-2 text-slate-900 dark:text-slate-100"
                       style={{ fontFamily: 'Tahoma, sans-serif' }}
                     >
                       {/* Sisi Kiri ASAJ (10 x 7 cm) */}
-                      <div className="flex w-[375px] shrink-0 flex-col justify-between border border-slate-900 bg-white p-2">
+                      <div className="flex w-[375px] shrink-0 flex-col justify-between border border-slate-900 bg-white p-2 dark:bg-slate-900">
                         <div>
                           {/* Header Kop ASAJ: Logo Kiri + Judul Tahun Ajaran + Logo Sekolah */}
                           <div className="flex items-center justify-between gap-2 pb-1">
@@ -454,7 +454,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                                 className="h-9 w-9 shrink-0 object-contain"
                               />
                             ) : (
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-dashed border-slate-300 text-[7px] text-slate-400">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-dashed border-slate-300 text-[7px] text-slate-400 dark:border-slate-700">
                                 LOGO 1
                               </div>
                             )}
@@ -471,7 +471,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                                 className="h-9 w-9 shrink-0 object-contain"
                               />
                             ) : (
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-dashed border-slate-300 text-[7px] text-slate-400">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-dashed border-slate-300 text-[7px] text-slate-400 dark:border-slate-700">
                                 LOGO 2
                               </div>
                             )}
@@ -518,8 +518,8 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
 
                         {/* Bawah: Pas Foto 2x3 cm (kiri) + Pengesahan TTD (kanan) */}
                         <div className="mt-2 flex items-end justify-between gap-2 px-1">
-                          <div className="flex h-[108px] w-[72px] shrink-0 flex-col overflow-hidden border border-slate-900 bg-white">
-                            <div className="flex flex-1 items-center justify-center overflow-hidden bg-slate-50 p-0.5">
+                          <div className="flex h-[108px] w-[72px] shrink-0 flex-col overflow-hidden border border-slate-900 bg-white dark:bg-slate-900">
+                            <div className="flex flex-1 items-center justify-center overflow-hidden bg-slate-50 p-0.5 dark:bg-slate-800/70">
                               {stuPhotoUrl ? (
                                 <img
                                   src={stuPhotoUrl}
@@ -527,7 +527,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                                   className="h-full w-full object-cover"
                                 />
                               ) : (
-                                <div className="flex h-full w-full items-center justify-center bg-slate-100">
+                                <div className="flex h-full w-full items-center justify-center bg-slate-100 dark:bg-slate-800">
                                   <svg
                                     viewBox="0 0 64 88"
                                     className="h-full w-full"
@@ -566,7 +566,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                             <div className="relative z-10 inline-block border-b border-slate-900 font-bold">
                               {school.nama_kepsek}
                             </div>
-                            <div className="relative z-10 mt-0.5 text-[9px] text-slate-700">
+                            <div className="relative z-10 mt-0.5 text-[9px] text-slate-700 dark:text-slate-300">
                               {formatKepsekIdLabel(school.nip_kepsek, school.nuptk_kepsek)}
                             </div>
                           </div>
@@ -574,7 +574,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                       </div>
 
                       {/* Sisi Kanan ASAJ: Jadwal (10 x 7 cm) */}
-                      <div className="flex w-[375px] shrink-0 flex-col border border-slate-900 bg-white">
+                      <div className="flex w-[375px] shrink-0 flex-col border border-slate-900 bg-white dark:bg-slate-900">
                         <div className="border-b border-slate-900 px-2 py-1 text-center font-bold uppercase leading-tight">
                           <div className="text-[9.5px]">JADWAL ASESMEN SUMATIF AKHIR JENJANG</div>
                           <div className="text-[10.5px]">{school.nama_sekolah}</div>
@@ -637,7 +637,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
             ) : (
               <div className="flex justify-center lg:col-span-8">
                 <div
-                  className="w-full max-w-[400px] rounded border-2 border-slate-800 bg-white p-2 text-slate-900 shadow-sm"
+                  className="w-full max-w-[400px] rounded border-2 border-slate-800 bg-white p-2 text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100"
                   style={{ fontFamily: 'Tahoma, sans-serif' }}
                 >
                   {/* Kop (Kop Utuh rata kiri proporsional) */}
@@ -661,21 +661,21 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                             className="h-9 w-9 shrink-0 object-contain"
                           />
                         ) : (
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-slate-300 bg-slate-50 text-[8px] font-bold text-slate-400">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-slate-300 bg-slate-50 text-[8px] font-bold text-slate-400 dark:border-slate-700 dark:bg-slate-800/70">
                             LOGO
                           </div>
                         )}
                         <div className="flex-1 text-center">
                           <div className="text-[9px] font-bold uppercase leading-tight">{school.nama_sekolah}</div>
-                          <div className="text-[8px] leading-tight text-slate-600">{school.alamat}</div>
-                          <div className="text-[8px] leading-tight text-slate-600">NPSN: {school.npsn}</div>
+                          <div className="text-[8px] leading-tight text-slate-600 dark:text-slate-400">{school.alamat}</div>
+                          <div className="text-[8px] leading-tight text-slate-600 dark:text-slate-400">NPSN: {school.npsn}</div>
                         </div>
                       </div>
                     </div>
                   )}
 
                   {/* Judul 3 Baris */}
-                  <div className="mt-1 text-center text-[8.5px] font-bold uppercase leading-tight text-slate-900">
+                  <div className="mt-1 text-center text-[8.5px] font-bold uppercase leading-tight text-slate-900 dark:text-slate-100">
                     <div>KARTU TANDA PESERTA</div>
                     <div className="text-[8px]">{event.nama}</div>
                     <div className="text-[8px]">TAHUN AJARAN {event.tahun_ajaran}</div>
@@ -693,7 +693,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                         <table className="flex-1 border-collapse border border-slate-500 text-[8px] leading-tight">
                           <tbody>
                             <tr>
-                              <td className="w-[96px] border border-slate-500 px-1.5 py-1 text-slate-700">
+                              <td className="w-[96px] border border-slate-500 px-1.5 py-1 text-slate-700 dark:text-slate-300">
                                 NOMOR PESERTA
                               </td>
                               <td className="border border-slate-500 px-1.5 py-1 font-bold">
@@ -701,7 +701,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                               </td>
                             </tr>
                             <tr>
-                              <td className="border border-slate-500 px-1.5 py-1 text-slate-700">
+                              <td className="border border-slate-500 px-1.5 py-1 text-slate-700 dark:text-slate-300">
                                 NAMA SISWA
                               </td>
                               <td className="border border-slate-500 px-1.5 py-1 font-bold uppercase">
@@ -709,7 +709,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                               </td>
                             </tr>
                             <tr>
-                              <td className="border border-slate-500 px-1.5 py-1 text-slate-700">
+                              <td className="border border-slate-500 px-1.5 py-1 text-slate-700 dark:text-slate-300">
                                 KELAS / RUANG
                               </td>
                               <td className="border border-slate-500 px-1.5 py-1 font-bold">
@@ -717,7 +717,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                               </td>
                             </tr>
                             <tr>
-                              <td className="border border-slate-500 px-1.5 py-1 text-slate-700">
+                              <td className="border border-slate-500 px-1.5 py-1 text-slate-700 dark:text-slate-300">
                                 NIS / NISN
                               </td>
                               <td className="border border-slate-500 px-1.5 py-1 font-bold">
@@ -731,14 +731,14 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                   })()}
 
                   {/* Subjudul JADWAL */}
-                  <div className="mt-1.5 text-[8.5px] font-bold uppercase text-slate-900">
+                  <div className="mt-1.5 text-[8.5px] font-bold uppercase text-slate-900 dark:text-slate-100">
                     JADWAL {event.jenis}
                   </div>
 
                   {/* Tabel Jadwal (Tahoma 8pt, Header lebih tinggi wrap center UPPERCASE, rowspan No. & Hari/Tanggal) */}
                   <table className="mt-0.5 w-full border-collapse border border-slate-500 text-[8px]">
                     <thead>
-                      <tr className="h-[0.65cm] bg-slate-50 text-center font-bold uppercase leading-tight text-slate-900">
+                      <tr className="h-[0.65cm] bg-slate-50 text-center font-bold uppercase leading-tight text-slate-900 dark:bg-slate-800/70 dark:text-slate-100">
                         <th className="w-6 border border-slate-500 px-0.5 py-1 text-center align-middle">
                           NO.
                         </th>
@@ -841,7 +841,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                         <div className="h-6" />
                       )}
                       <div className="relative z-10 font-bold">{school.nama_kepsek}</div>
-                      <div className="relative z-10 text-slate-600">
+                      <div className="relative z-10 text-slate-600 dark:text-slate-400">
                         {formatKepsekIdLabel(school.nip_kepsek, school.nuptk_kepsek)}
                       </div>
                     </div>
@@ -854,21 +854,21 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
       </div>
 
       {/* SECTION 2: FILTER RUANGAN UNTUK LABEL & BERKAS PANITIA */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <Printer className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               2. Label & Berkas Panitia per Ruangan
             </h2>
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="text-xs font-semibold text-slate-600">Target Ruangan:</label>
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">Target Ruangan:</label>
             <select
               value={docRoomId}
               onChange={(e) => setDocRoomId(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium dark:border-slate-700"
             >
               <option value="ALL">Semua Ruangan ({rooms.length})</option>
               {rooms.map((r) => (
@@ -881,33 +881,33 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
         </div>
 
         {/* Custom Warna Background Label Amplop Soal & LJK */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-800">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
           <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
               <Palette className="h-4 w-4 text-indigo-600" />
               Warna Background Label Amplop:
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
               <span>Header Tabel:</span>
               <input
                 type="color"
                 value={labelBgHeader}
                 onChange={(e) => setLabelBgHeader(e.target.value.toUpperCase())}
-                className="h-7 w-10 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+                className="h-7 w-10 cursor-pointer rounded border border-slate-300 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900"
               />
-              <span className="font-mono-num text-[11px] font-semibold text-slate-700">{labelBgHeader}</span>
+              <span className="font-mono-num text-[11px] font-semibold text-slate-700 dark:text-slate-300">{labelBgHeader}</span>
             </label>
 
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
               <span>Sorotan Data &amp; Mapel:</span>
               <input
                 type="color"
                 value={labelBgAccent}
                 onChange={(e) => setLabelBgAccent(e.target.value.toUpperCase())}
-                className="h-7 w-10 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+                className="h-7 w-10 cursor-pointer rounded border border-slate-300 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900"
               />
-              <span className="font-mono-num text-[11px] font-semibold text-slate-700">{labelBgAccent}</span>
+              <span className="font-mono-num text-[11px] font-semibold text-slate-700 dark:text-slate-300">{labelBgAccent}</span>
             </label>
           </div>
 
@@ -926,14 +926,14 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
                   setLabelBgHeader(preset.h);
                   setLabelBgAccent(preset.a);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 <span
-                  className="inline-block h-3 w-3 rounded-sm border border-slate-300"
+                  className="inline-block h-3 w-3 rounded-sm border border-slate-300 dark:border-slate-700"
                   style={{ backgroundColor: preset.h }}
                 />
                 <span
-                  className="inline-block h-3 w-3 rounded-sm border border-slate-300"
+                  className="inline-block h-3 w-3 rounded-sm border border-slate-300 dark:border-slate-700"
                   style={{ backgroundColor: preset.a }}
                 />
                 {preset.name}
@@ -954,13 +954,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* Label Soal */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <Package className="h-4 w-4 text-indigo-600" />
                 Label Amplop Soal (19 × 8,5 cm Landscape)
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 Ukuran 19 × 8,5 cm Landscape (Times New Roman 12pt &amp; Nomor Ruang 64pt). Memuat rincian jumlah siswa per kelas, total peserta ruang, hari/tanggal, jam ke, waktu, dan mata pelajaran.
               </p>
             </div>
@@ -1005,13 +1005,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
           </div>
 
           {/* Label Amplop LJK */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <Tag className="h-4 w-4 text-indigo-600" />
                 Label Amplop LJK (19 × 8,5 cm Landscape)
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 Ukuran 19 × 8,5 cm Landscape (Times New Roman diperbesar untuk kelas &amp; jumlah siswa, Nomor Ruang 64pt). Memuat nomor ruang, identitas event &amp; sekolah, serta tabel rincian kelas dan jumlah siswa.
               </p>
             </div>
@@ -1056,13 +1056,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
           </div>
 
           {/* Daftar Peserta */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <Users className="h-4 w-4 text-indigo-600" />
                 Daftar Peserta per Ruangan
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 {isAsaj
                   ? 'Khusus ASAJ: Kop Sekolah penuh, kotak R. XX, kolom No. Urt, No. PESERTA, NIPD, NISN, Nama Peserta, JK, KELAS (minimal 20 baris) serta tanda tangan Kepala Sekolah.'
                   : 'Format standar: Kop Sekolah, badge RUANG, kolom No (Urt, Peserta, Induk Sekolah, NISN), Nama Peserta, JK, KELAS (jumlah baris mengikuti peserta, dibulatkan genap ke atas).'}
@@ -1109,13 +1109,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
           </div>
 
           {/* Daftar Hadir per Jam */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <FileText className="h-4 w-4 text-indigo-600" />
                 Daftar Hadir Peserta per Jam
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 {isAsaj
                   ? 'Khusus ASAJ: Kop Sekolah rata kiri, kotak R. XX, daftar peserta per jam ujian, kolom Tanda Tangan zig-zag 2 baris & 2 Pengawas Ruang.'
                   : 'Berlaku per jam ujian (memfilter peserta & ruangan sesuai jadwal tiap jam), Kop Sekolah rata kiri, kolom Paraf zig-zag 2 baris & Paraf Pengawas.'}
@@ -1223,13 +1223,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
           </div>
 
           {/* Label Nomor Meja */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <Tag className="h-4 w-4 text-indigo-600" />
                 {isAsaj ? 'Label Nomor Meja ASAJ (10 × 7 cm · 8 per A4)' : 'Label Nomor Meja Cetak (2 Peserta/Meja)'}
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 {isAsaj
                   ? 'Khusus ASAJ: desain identik dengan Kartu Peserta ASAJ 10 × 7 cm (memuat Kop, Identitas & Tempat/Tanggal Lahir, Pas Foto 2×3 cm, dan TTD Kepsek) tanpa bagian Jadwal.'
                   : 'Kartu tempel meja simpel dengan font Bold besar & jelas: hanya menampilkan nomor meja (R. XX - Y) dan nomor peserta kiri/kanan (tanpa nama, kelas, maupun JK).'}
@@ -1276,13 +1276,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
           </div>
 
           {/* Denah Tempat Duduk */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <LayoutGrid className="h-4 w-4 text-indigo-600" />
                 {isAsaj ? 'Denah Tempat Duduk ASAJ per Ruangan' : 'Denah Tempat Duduk Zigzag per Ruangan'}
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 {isAsaj
                   ? 'Khusus ASAJ: format A4 Portrait 1 meja = 1 peserta dengan Pas Foto siswa, Nomor Peserta & Nama Peserta UPPERCASE, badge R. XX, serta 2 kotak PENGAWAS.'
                   : 'Peta visual denah meja & kursi pola zigzag per ruangan (A4 Landscape) menggunakan font Bold untuk header R. XX - Y & nomor peserta (tanpa nama/kelas/JK), dilengkapi kotak PENGAWAS kiri/kanan.'}
@@ -1329,13 +1329,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
           </div>
 
           {/* Berita Acara Penyelenggaraan Ujian */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <FileText className="h-4 w-4 text-indigo-600" />
                 Berita Acara Penyelenggaraan Ujian (Kosong / Siap Tulis Tangan)
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 Format A4 Portrait untuk Pengawas Ruang: hanya Judul Event, Tahun Ajaran, dan Kop/Identitas Sekolah yang terisi otomatis; kolom hari/tanggal, waktu, mata pelajaran, ruang, jumlah peserta, catatan, dan tanda tangan Pengawas I/II dibiarkan kosong untuk ditulis tangan.
               </p>
             </div>
@@ -1378,18 +1378,18 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
           </div>
 
           {/* Lembar Jawaban Komputer (LJK Exam Reader) */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <ClipboardCheck className="h-4 w-4 text-indigo-600" />
                 Lembar Jawaban Komputer (LJK Exam Reader)
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 Format A4 Portrait kompatibel pemindaian Exam Reader (kotak fiducial OMR, Nomor Peserta 4 digit, Pilihan Ganda A–D, dan garis Uraian). Judul event, nama sekolah, logo, dan tahun ajaran mengikuti Event aktif secara otomatis.
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <label className="text-[11px] font-semibold text-slate-700">Jumlah Soal PG:</label>
-                <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Jumlah Soal PG:</label>
+                <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
                   <button
                     type="button"
                     onClick={() => setLjkSoalCount(20)}
@@ -1458,15 +1458,15 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
       </div>
 
       {/* SECTION 3: REKAP SKENARIO PEMBAGIAN RUANG (A4 LANDSCAPE & EXCEL) */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <Table2 className="h-5 w-5 text-indigo-600" />
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 3. Rekap Skenario Pembagian Ruang (Matriks Ruang × Kelas)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Rekapitulasi distribusi peserta berformat A4 Landscape (Detail L/P &amp; Ringkas) serta Excel multi-sheet.
               </p>
             </div>
@@ -1484,13 +1484,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <Table2 className="h-4 w-4 text-indigo-600" />
                 Skenario Format Detail L / P (A4 Landscape)
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 Menampilkan rincian jumlah peserta Laki-laki (L) dan Perempuan (P) setiap kelas di setiap ruang, lengkap dengan jumlah per kelas dan total grand.
               </p>
             </div>
@@ -1534,13 +1534,13 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                 <Table2 className="h-4 w-4 text-indigo-600" />
                 Skenario Format Ringkas per Kelas (A4 Landscape)
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 Menampilkan total peserta tiap kelas per ruangan dalam 1 kolom ringkas dengan dua baris verifikasi total kelas.
               </p>
             </div>
@@ -1589,9 +1589,9 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
       {/* Modal Preview PDF */}
       {pdfPreviewUrl && (
         <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/70 p-4 sm:p-6">
-          <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-              <h3 className="text-sm font-bold text-slate-900">{pdfPreviewTitle}</h3>
+          <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-2xl dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-700">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{pdfPreviewTitle}</h3>
               <div className="flex items-center gap-2">
                 <a
                   href={pdfPreviewUrl}
@@ -1616,7 +1616,7 @@ export const Step8PrintView: React.FC<Step8PrintViewProps> = ({
             <iframe
               src={pdfPreviewUrl}
               title={pdfPreviewTitle}
-              className="w-full flex-1 border-0 bg-slate-100"
+              className="w-full flex-1 border-0 bg-slate-100 dark:bg-slate-800"
             />
           </div>
         </div>

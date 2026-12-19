@@ -65,13 +65,6 @@ async function startServer() {
       res.status(400).json({ error: e.message });
     }
   });
-  app.post('/api/events/skenario-preset', (_req, res) => {
-    try {
-      res.json(service.createSkenarioPresetEvent());
-    } catch (e: any) {
-      res.status(400).json({ error: e.message });
-    }
-  });
   app.delete('/api/events/:id', (req, res) => {
     service.deleteEvent(Number(req.params.id));
     res.json({ ok: true });

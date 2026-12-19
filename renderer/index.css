@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
   font-family: 'Tahoma';
@@ -17,10 +18,31 @@
 }
 
 @layer base {
+  html {
+    font-size: 14px;
+  }
+
+  html[data-font-size='small'] {
+    font-size: 13.5px;
+  }
+
+  html[data-font-size='normal'] {
+    font-size: 15px;
+  }
+
+  html[data-font-size='large'] {
+    font-size: 16.5px;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
     color: #0f172a;
     background-color: #f8fafc;
+  }
+
+  html.dark body {
+    color: #f1f5f9;
+    background-color: #0f172a;
   }
 
   .font-mono-num {
@@ -58,6 +80,16 @@
   }
 }
 
+html[data-density='compact'] .app-main-scroll {
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  html[data-density='compact'] .app-main-scroll {
+    padding: 1.25rem;
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -75,6 +107,11 @@
   background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
   background-size: 200% 100%;
   animation: simpu-shimmer 1.4s ease-in-out infinite;
+}
+
+html.dark .animate-shimmer {
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
 }
 
 .custom-scrollbar {
@@ -100,6 +137,20 @@
   background-color: rgba(148, 163, 184, 0.75);
 }
 
+html.dark .custom-scrollbar {
+  scrollbar-color: rgba(100, 116, 139, 0.55) transparent;
+}
+
+html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.55);
+}
+
+/* Keep printable paper previews crisp white regardless of UI theme */
+.paper-preview {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -117,5 +168,6 @@
   }
   body {
     background: #ffffff !important;
+    color: #0f172a !important;
   }
 }

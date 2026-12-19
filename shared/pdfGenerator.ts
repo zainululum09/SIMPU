@@ -5,6 +5,7 @@ import { PDFDocument, PDFFont, PDFImage, PDFPage, StandardFonts, rgb } from 'pdf
 import { SkenarioMatrix } from './skenario';
 import {
   ExamEvent,
+  PraktikSubjectItem,
   Room,
   RoomSeatingPlan,
   Schedule,
@@ -14,10 +15,12 @@ import {
 import {
   compareKelas,
   doesTargetApplyToStudent,
+  filterPraktikSubjectsForStudent,
   formatKepsekIdLabel,
   formatRoomNameTwoDigits,
   formatTanggalIndoShort3,
   formatTempatTanggalLahir,
+  normalizePraktikSubjectItems,
 } from './validation';
 
 const MM = 2.83464567;
@@ -1508,8 +1511,11 @@ export async function generateKartuPraktikPdf(params: {
   lokasiPengesahan: string;
   tanggalPengesahan: string;
   school: SchoolSetting;
-  students: Array<Pick<Student, 'nama' | 'kelas' | 'nisn' | 'nipd' | 'nomor_peserta'>>;
+  students: Array<
+    Pick<Student, 'nama' | 'kelas' | 'nisn' | 'nipd' | 'nomor_peserta'> & { isKhusus?: boolean }
+  >;
   subjects: string[];
+  subjectItems?: PraktikSubjectItem[];
   assets?: PdfAssets;
 }): Promise<Uint8Array> {
   const {
@@ -1519,6 +1525,7 @@ export async function generateKartuPraktikPdf(params: {
     school,
     students,
     subjects,
+    subjectItems,
     assets,
   } = params;
 
@@ -1534,7 +1541,12 @@ export async function generateKartuPraktikPdf(params: {
   const pengesahanLine = [cleanLokasi, cleanTgl].filter(Boolean).join(', ');
   const cleanTahun = sanitizePdfText(tahunAjaran || '').trim().replace(/\//g, ' - ') || '2025 - 2026';
 
-  const cleanSubjects = subjects.map((s) => sanitizePdfText(s).trim()).filter(Boolean);
+  const normalizedSubjectItems = normalizePraktikSubjectItems(
+    subjectItems && subjectItems.length > 0 ? subjectItems : subjects
+  ).map((item) => ({
+    nama: sanitizePdfText(item.nama).trim(),
+    target: item.target,
+  })).filter((item) => Boolean(item.nama));
 
   const cardW = A4_WIDTH / 2; // 105 mm = 297.64 pt
   const cardH = A4_HEIGHT / 2; // 148.5 mm = 420.94 pt
@@ -1805,13 +1817,17 @@ export async function generateKartuPraktikPdf(params: {
       const sigBlockReservedH = pengesahanLine ? 62 : 52;
       const sigReservedTopY = boxY + 5 + sigBlockReservedH;
       const availableTableH = Math.max(20, cursorY - sigReservedTopY);
-      const count = cleanSubjects.length;
+      const studentSubjects = filterPraktikSubjectsForStudent(
+        normalizedSubjectItems,
+        Boolean(student.isKhusus)
+      );
+      const count = studentSubjects.length;
 
       if (count > 0) {
         const rawRowH = availableTableH / count;
         const rowH = Math.min(16, Math.max(10.2, rawRowH));
         const maxFitRows = Math.max(1, Math.floor(availableTableH / rowH));
-        const visibleSubjects = cleanSubjects.slice(0, maxFitRows);
+        const visibleSubjects = studentSubjects.slice(0, maxFitRows);
         const rowFontSize = rowH < 12.5 ? 7 : 7.8;
 
         for (let rIdx = 0; rIdx < visibleSubjects.length; rIdx++) {
@@ -4640,16 +4656,16 @@ export async function generatePanduanPanitiaPdf(): Promise<Uint8Array> {
   y -= 20;
 
   const steps: Array<[string, string]> = [
-    ['Menu Utama: Ringkasan Dashboard & Rekap Skenario Ruang', 'Ringkasan Dashboard menampilkan status kelengkapan tiap tahap, jumlah peserta/ruang, ekspor data Excel, dan tombol pintasan kerja. Menu Rekap Skenario Ruang menyediakan matriks pembagian ruang x kelas (format Detail L/P dan Ringkas) yang dapat diunduh sebagai Excel atau PDF A4 Landscape.'],
-    ['Menu Utama: Import & Data Peserta (Excel, CRUD & Pas Foto)', 'Menu Import & Data Peserta berada di Menu Utama. Anda dapat mengunduh template Excel (Nomor, Nomor Peserta opsional, NISN, NIPD, NAMA PESERTA, JK, KELAS, Tempat Lahir, Tanggal Lahir), mengimpor file Excel, menambah peserta secara manual, mengedit data peserta, serta menghapus satu atau banyak peserta sekaligus melalui kotak centang di kolom kiri tabel. Tersedia juga unggah Pas Foto per siswa (nama file bebas) atau upload massal file ZIP berisi foto berformat nisn.jpg.'],
-    ['Alur Kerja 1: Buat atau Pilih Event', 'Buat event ujian baru (ASTS, ASAS, ASAJ, atau ASAT) beserta tahun ajaran, semester, dan tanggal pelaksanaan. Setiap event menyimpan data terpisah. Khusus ASAJ otomatis membatasi peserta Tingkat 9 dengan aturan 1 meja untuk 1 peserta.'],
-    ['Alur Kerja 2: Generate Nomor Peserta', 'Klik tombol Generate Nomor Peserta. Untuk ASTS/ASAS/ASAT menghasilkan 4 digit ([Tingkat][001..]), sedangkan khusus ASAJ menghasilkan format 02-13-0207-001-8 dengan kode wilayah/sekolah yang dapat diatur dan kode unik menurun berulang (8,7,6,5,4,3,2,1,9).'],
-    ['Alur Kerja 3: Atur Ruangan & Kapasitas', 'Gunakan pemetaan otomatis Kelas <-> Ruang untuk mengambil kapasitas langsung dari jumlah siswa per kelas hasil import (cukup tentukan kelas menjadi ruang berapa atau sebaliknya), lalu kapasitas tiap ruangan tetap bebas diubah kapan saja.'],
-    ['Alur Kerja 4: Atur Reguler & Santri (Opsional)', 'Tandai kelas tertentu sebagai kelompok Santri jika perlu dipisahkan dari Reguler. Pada event non-ASAJ, kelompok Santri hanya digabung dengan sesama Santri beda tingkat.'],
-    ['Alur Kerja 5: Distribusi & Denah Ruang', 'Klik Proses Distribusi. Pada ASTS/ASAS/ASAT: sistem memasangkan 2 kelas beda tingkat dengan 2 peserta per meja & paritas L/P seimbang (L-L / P-P). Khusus ASAJ: distribusi berurutan sesuai Nomor Peserta dengan 1 meja untuk 1 peserta, serta tombol Terapkan ke Semua Ruangan untuk menyamakan layout denah.'],
-    ['Alur Kerja 6: Atur Jadwal Ujian', 'Atur referensi jam mulai ke-1/2/3 dan durasi global, input mata pelajaran beserta aturan kelasnya, lalu susun jadwal per tanggal atau impor lewat Excel.'],
-    ['Alur Kerja 7: Cetak Dokumen & Berkas PDF', 'Unduh dan cetak Kartu Peserta (A6 umum atau ASAJ 10x7 cm dua sisi dengan Pas Foto 2x3 cm), Label Amplop Soal & LJK (19 x 8,5 cm warna kustom), Daftar Peserta, Daftar Hadir (per hari/jam, semua sesi, atau kosong manual), Label Nomor Meja (ASAJ = 10x7 cm), Denah Zigzag (Bold), Berita Acara Penyelenggaraan Ujian, LJK Exam Reader (20 atau 40 soal Pilihan Ganda + Uraian dengan judul otomatis mengikuti Event aktif), serta Paket Lengkap (ZIP).'],
-    ['Data Awal, Mode Portable Windows & Backup Manual', 'Data contoh awal hanya diisikan satu kali saat aplikasi dijalankan pertama kali pada database kosong; jika semua event dihapus, aplikasi tidak mengisinya ulang saat dibuka kembali. Pada versi Windows Portabel (.exe), database (simpu_ujian.db), folder uploads/photos, dan file cadangan tersimpan di folder SIMPU_Data. Pencadangan dilakukan secara manual lewat tombol Backup Sekarang (.db) dan Restore di menu Backup & Restore Data.'],
+    ['Data Induk: Master Siswa Tahunan', 'Impor Excel siswa cukup 1x per tahun ajaran (Kelas 7, 8, 9), atur status Santri/Reguler, kelola mutasi masuk/keluar, dan simpan pas foto (.zip nisn.jpg).'],
+    ['Alur 1: Event Ujian', 'Buat event ujian baru (ASTS, ASAS, ASAJ, atau ASAT) beserta tahun ajaran, semester, dan tanggal. Khusus ASAJ membatasi peserta Kelas 9 dengan aturan 1 meja 1 peserta.'],
+    ['Alur 2: Peserta Event', 'Tarik atau sinkronkan peserta dari Master Siswa (ASAJ otomatis filter Kelas 9), impor Excel event, edit data, atau hapus massal lewat ceklis kiri.'],
+    ['Alur 3: Nomor Peserta', 'ASTS/ASAS/ASAT menghasilkan 4 digit ([Tingkat][001..]). Khusus ASAJ menghasilkan pola 02-13-0207-001-8 dengan kode wilayah/sekolah yang dapat diatur.'],
+    ['Alur 4: Ruangan & Kapasitas', 'Gunakan pemetaan otomatis Kelas <-> Ruang untuk mengambil kapasitas langsung dari jumlah siswa hasil import, lalu kapasitas tetap bebas diubah.'],
+    ['Alur 5: Reguler & Santri', 'Tandai kelas tertentu sebagai Santri jika perlu dipisahkan dari Reguler pada event non-ASAJ.'],
+    ['Alur 6: Distribusi & Denah', 'ASTS/ASAS/ASAT memasangkan 2 kelas beda tingkat (2 peserta/meja, L-L & P-P, ganjil di meja depan). ASAJ dibagi berurutan Nomor Peserta (1 meja 1 peserta).'],
+    ['Alur 7: Jadwal Ujian', 'Atur jam mulai, durasi, daftar mata pelajaran, dan jadwal per tanggal (manual atau impor Excel).'],
+    ['Alur 8: Cetak Dokumen & Arsip ZIP', 'Cetak seluruh PDF (Kartu, Label, Daftar Hadir, Denah Zigzag, Berita Acara, LJK) atau unduh Paket Lengkap (.zip) berisi PDF dan Excel Arsip 3 Sheet.'],
+    ['Output Tambahan & Penyimpanan Data', 'Tersedia Rekap Skenario Ruang (Excel/PDF) dan Kartu Ujian Praktik A6 (dengan pilihan mapel untuk Semua, Reguler, atau Santri). Aplikasi dimulai kosong tanpa data dummy; seluruh data tersimpan di SIMPU_Data dengan backup manual (.db).'],
   ];
 
   for (const [title, body] of steps) {

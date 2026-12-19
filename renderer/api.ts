@@ -160,11 +160,6 @@ export const api = {
       ? window.electronAPI!.invoke('events:duplicate', id)
       : httpJson(`/api/events/${id}/duplicate`, { method: 'POST' });
   },
-  createSkenarioPreset(): Promise<ExamEvent> {
-    return isElectron()
-      ? window.electronAPI!.invoke('events:skenarioPreset')
-      : httpJson('/api/events/skenario-preset', { method: 'POST' });
-  },
   deleteEvent(id: number): Promise<void> {
     return isElectron()
       ? window.electronAPI!.invoke('events:delete', id)

@@ -304,11 +304,19 @@ export interface BackupFileInfo {
   createdAt: string;
 }
 
+export type PraktikSubjectTarget = 'SEMUA' | 'REGULER' | 'SANTRI';
+
+export interface PraktikSubjectItem {
+  nama: string;
+  target: PraktikSubjectTarget;
+}
+
 export interface PraktikConfig {
   tahunAjaran: string;
   lokasiPengesahan: string;
   tanggalPengesahan: string;
   subjects: string[];
+  subjectItems?: PraktikSubjectItem[];
 }
 
 export interface PraktikEventSourceInfo {

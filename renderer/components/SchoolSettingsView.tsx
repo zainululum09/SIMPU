@@ -152,8 +152,8 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Pengaturan Kop &amp; Tanda Tangan Sekolah</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Pengaturan Kop &amp; Tanda Tangan Sekolah</h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           Panitia dapat menggunakan Kop Otomatis (Logo + Identitas Teks) atau mengunggah Gambar Kop Utuh sekolah.
         </p>
       </div>
@@ -172,19 +172,19 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
       )}
 
       {/* Pilihan Mode Kop Dokumen & Upload Kop Utuh */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <ImageIcon className="h-5 w-5 text-indigo-600" />
             <div>
-              <h2 className="text-base font-bold text-slate-900">Format Kop Surat Dokumen &amp; Kartu Peserta</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Format Kop Surat Dokumen &amp; Kartu Peserta</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Berlaku pada Kartu Peserta, Daftar Nama Peserta, dan Daftar Hadir Ruangan.
               </p>
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+          <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
             <button
               type="button"
               onClick={() => handleSwitchKopMode('otomatis')}
@@ -214,8 +214,8 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
 
         <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="space-y-2 lg:col-span-5">
-            <h3 className="text-sm font-bold text-slate-900">Upload Kop Sekolah Utuh (PNG / JPG)</h3>
-            <p className="text-xs leading-relaxed text-slate-600">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Upload Kop Sekolah Utuh (PNG / JPG)</h3>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               Unggah 1 gambar kop surat utuh yang sudah memuat logo, nama yayasan/dinas, nama sekolah, alamat, nomor kontak, dan atribut akreditasi. Disarankan rasio lebar sekitar 6:1 sampai 8:1 (minimal lebar 1200 px) agar hasil cetak tajam.
             </p>
             {kopMode === 'utuh' && !school.kopUtuhDataUrl && (
@@ -250,7 +250,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
           </div>
 
           <div className="lg:col-span-7">
-            <div className="flex min-h-[96px] w-full items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div className="flex min-h-[96px] w-full items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/70">
               {school.kopUtuhDataUrl ? (
                 <img
                   src={school.kopUtuhDataUrl}
@@ -269,75 +269,75 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <form onSubmit={handleSave} className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+        <form onSubmit={handleSave} className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
             <School className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">Identitas Sekolah &amp; Kepala Sekolah</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Identitas Sekolah &amp; Kepala Sekolah</h2>
           </div>
 
           <div className="mt-4 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Nama Sekolah</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Sekolah</label>
               <input
                 type="text"
                 value={namaSekolah}
                 onChange={(e) => setNamaSekolah(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">Alamat Lengkap</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Alamat Lengkap</label>
               <input
                 type="text"
                 value={alamat}
                 onChange={(e) => setAlamat(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">NPSN</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">NPSN</label>
               <input
                 type="text"
                 value={npsn}
                 onChange={(e) => setNpsn(e.target.value)}
-                className="mt-1 w-full max-w-xs rounded-lg border border-slate-300 px-3 py-2 font-mono tabular-nums text-sm"
+                className="mt-1 w-full max-w-xs rounded-lg border border-slate-300 px-3 py-2 font-mono tabular-nums text-sm dark:border-slate-700"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">Nama Kepala Sekolah</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Kepala Sekolah</label>
               <input
                 type="text"
                 value={namaKepsek}
                 onChange={(e) => setNamaKepsek(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-slate-700">NIP Kepala Sekolah</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">NIP Kepala Sekolah</label>
                 <input
                   type="text"
                   value={nipKepsek}
                   onChange={(e) => setNipKepsek(e.target.value)}
                   placeholder="Kosongkan jika tidak memiliki NIP"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono tabular-nums text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono tabular-nums text-sm dark:border-slate-700"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700">NUPTK Kepala Sekolah</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">NUPTK Kepala Sekolah</label>
                 <input
                   type="text"
                   value={nuptkKepsek}
                   onChange={(e) => setNuptkKepsek(e.target.value)}
                   placeholder="Contoh: 5760762663200022"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono tabular-nums text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono tabular-nums text-sm dark:border-slate-700"
                 />
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                   Jika NIP kosong, dokumen pengesahan otomatis menggunakan NUPTK.
                 </p>
               </div>
@@ -345,7 +345,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Lokasi Pengesahan Kartu
                 </label>
                 <input
@@ -353,58 +353,58 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
                   value={lokasiPengesahan}
                   onChange={(e) => setLokasiPengesahan(e.target.value)}
                   placeholder="Contoh: Bandung / Kab. Garut"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Tanggal Pengesahan Kartu
                 </label>
                 <input
                   type="date"
                   value={tanggalPengesahan}
                   onChange={(e) => setTanggalPengesahan(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
                 />
               </div>
             </div>
 
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-slate-900">
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-slate-900 dark:text-slate-100">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-bold text-indigo-950">Kode Penomoran Peserta ASAJ</div>
-                <span className="rounded border border-indigo-200 bg-white px-2 py-0.5 font-mono-num text-xs font-bold text-indigo-700">
+                <span className="rounded border border-indigo-200 bg-white px-2 py-0.5 font-mono-num text-xs font-bold text-indigo-700 dark:bg-slate-900">
                   Contoh: {kodeProvinsi || '02'}-{kodeKabupaten || '13'}-{kodeSekolah || '0207'}-001-8
                 </span>
               </div>
               <div className="mt-2.5 grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">Kode Provinsi</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Kode Provinsi</label>
                   <input
                     type="text"
                     value={kodeProvinsi}
                     onChange={(e) => setKodeProvinsi(e.target.value)}
                     placeholder="02"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">Kode Kab/Kota</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Kode Kab/Kota</label>
                   <input
                     type="text"
                     value={kodeKabupaten}
                     onChange={(e) => setKodeKabupaten(e.target.value)}
                     placeholder="13"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">Kode Sekolah</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Kode Sekolah</label>
                   <input
                     type="text"
                     value={kodeSekolah}
                     onChange={(e) => setKodeSekolah(e.target.value)}
                     placeholder="0207"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono-num text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -423,13 +423,13 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
 
         {/* Upload Logo & TTD */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900">
-            <h3 className="text-sm font-bold text-slate-900">Logo Sekolah (PNG / JPG)</h3>
-            <p className="mt-1 text-xs text-slate-500">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Logo Sekolah (PNG / JPG)</h3>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Digunakan saat mode Kop Otomatis aktif. Disarankan format PNG latar transparan.
             </p>
             <div className="mt-4 flex items-center gap-4">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-2">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800/70">
                 {school.logoDataUrl ? (
                   <img
                     src={school.logoDataUrl}
@@ -468,13 +468,13 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900">
-            <h3 className="text-sm font-bold text-slate-900">Logo Kiri Kartu ASAJ / Tut Wuri (PNG / JPG)</h3>
-            <p className="mt-1 text-xs text-slate-500">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Logo Kiri Kartu ASAJ / Tut Wuri (PNG / JPG)</h3>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Ditampilkan di pojok kiri atas Kartu Peserta &amp; Nomor Meja ASAJ (misal Logo Tut Wuri Handayani atau Dinas).
             </p>
             <div className="mt-4 flex items-center gap-4">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-2">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800/70">
                 {school.logoKiriDataUrl ? (
                   <img
                     src={school.logoKiriDataUrl}
@@ -513,13 +513,13 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({ school, 
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900">
-            <h3 className="text-sm font-bold text-slate-900">Tanda Tangan Kepala Sekolah (PNG / JPG)</h3>
-            <p className="mt-1 text-xs text-slate-500">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Tanda Tangan Kepala Sekolah (PNG / JPG)</h3>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Unggah gambar tanda tangan Kepala Sekolah (disarankan format PNG latar transparan) untuk ditampilkan pada kartu peserta.
             </p>
             <div className="mt-4 flex items-center gap-4">
-              <div className="flex h-20 w-36 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-2">
+              <div className="flex h-20 w-36 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800/70">
                 {school.ttdDataUrl ? (
                   <img
                     src={school.ttdDataUrl}

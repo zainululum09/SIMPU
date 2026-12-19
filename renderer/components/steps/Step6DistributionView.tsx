@@ -244,12 +244,12 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             {isAsaj
               ? 'Langkah 6: Distribusi Peserta & Denah ASAJ (1 Meja 1 Peserta)'
               : 'Langkah 6: Distribusi Peserta & Denah Zigzag'}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             {isAsaj
               ? 'Khusus ASAJ: peserta ditempatkan berurutan berdasarkan Nomor Peserta ke setiap ruangan (1 meja untuk 1 peserta) dengan pola meja zigzag.'
               : 'Menyusun tepat 2 kelas berbeda tingkat per ruangan dengan pemecahan kelas mendekati 50:50, pemisahan Santri dan Reguler, penyeimbangan paritas L/P, dan pasangan meja beda kelas ber-JK sama.'}
@@ -361,14 +361,14 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
       )}
 
       {!distribution && !lastAttemptError && !loading && (
-        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
             <Shuffle className="h-6 w-6" />
           </div>
-          <h2 className="mt-3 text-lg font-bold text-slate-900">
+          <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-slate-100">
             {isAsaj ? 'Siap Menjalankan Distribusi ASAJ' : 'Siap Menjalankan Distribusi Ruangan'}
           </h2>
-          <p className="mx-auto mt-1 max-w-lg text-sm text-slate-600">
+          <p className="mx-auto mt-1 max-w-lg text-sm text-slate-600 dark:text-slate-400">
             {isAsaj
               ? 'Klik tombol Proses Distribusi Peserta di atas untuk menempatkan seluruh peserta berurutan menurut Nomor Peserta (1 meja untuk 1 peserta).'
               : 'Klik tombol Proses Distribusi Peserta di atas untuk menempatkan peserta secara acak terkendali (seeded) sekaligus membentuk penomoran meja zigzag.'}
@@ -408,7 +408,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
               aria-label="Filter kelas"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
             >
               <option value="ALL">Semua Kelas ({uniqueClasses.length})</option>
               {uniqueClasses.map((k) => (
@@ -428,7 +428,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                 }
               }}
               aria-label="Filter ruangan"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
             >
               <option value="ALL">Semua Ruangan ({distribution.roomReports.length})</option>
               {distribution.roomReports.map((rr) => (
@@ -441,21 +441,21 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
 
           {/* Quick Participant Locator Panel when filter is active */}
           {hasActiveFilter && (
-            <div className="rounded-xl border border-indigo-200 bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                <div className="text-sm font-bold text-slate-900">
+            <div className="rounded-xl border border-indigo-200 bg-white p-4 dark:bg-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   Hasil Pencarian Peserta ({' '}
                   <span className="font-mono-num text-indigo-700">{matchedLocations.length}</span> )
                 </div>
                 {matchedLocations.length > 50 && (
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     Menampilkan 50 peserta pertama. Persempit kata kunci untuk hasil lebih spesifik.
                   </span>
                 )}
               </div>
 
               {matchedLocations.length === 0 ? (
-                <div className="py-5 text-center text-sm text-slate-500">
+                <div className="py-5 text-center text-sm text-slate-500 dark:text-slate-400">
                   Tidak ada peserta ujian yang cocok dengan filter pencarian.{' '}
                   <button
                     type="button"
@@ -467,9 +467,9 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                   </button>
                 </div>
               ) : (
-                <div className="mt-2.5 max-h-56 overflow-auto rounded-lg border border-slate-200">
+                <div className="mt-2.5 max-h-56 overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
                   <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 bg-slate-50 font-semibold text-slate-600">
+                    <thead className="sticky top-0 bg-slate-50 font-semibold text-slate-600 dark:bg-slate-800/70 dark:text-slate-400">
                       <tr>
                         <th className="px-3 py-2">No. Peserta</th>
                         <th className="px-3 py-2">Nama Peserta</th>
@@ -480,17 +480,17 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                         <th className="px-3 py-2 text-right">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {matchedLocations.slice(0, 50).map((loc) => (
                         <tr key={loc.student.id} className="hover:bg-indigo-50/40">
                           <td className="px-3 py-2 font-mono-num font-bold text-indigo-700">
                             {loc.student.nomor_peserta ?? '-'}
                           </td>
-                          <td className="px-3 py-2 font-medium text-slate-900">{loc.student.nama}</td>
+                          <td className="px-3 py-2 font-medium text-slate-900 dark:text-slate-100">{loc.student.nama}</td>
                           <td className="px-3 py-2 font-mono-num">{loc.student.kelas}</td>
                           <td className="px-3 py-2">{loc.student.jk}</td>
-                          <td className="px-3 py-2 font-semibold text-slate-800">{loc.roomName}</td>
-                          <td className="px-3 py-2 font-mono-num text-slate-600">
+                          <td className="px-3 py-2 font-semibold text-slate-800 dark:text-slate-200">{loc.roomName}</td>
+                          <td className="px-3 py-2 font-mono-num text-slate-600 dark:text-slate-400">
                             {isSinglePerDesk
                               ? `Baris ${loc.row} · Meja ${String(loc.mejaNo).padStart(2, '0')} (1 Peserta)`
                               : `Baris ${loc.row} · Meja ${String(loc.mejaNo).padStart(2, '0')} · Kursi ${loc.kursiNo}`}
@@ -516,7 +516,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
 
           {/* Segmented Tab */}
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
               <button
                 type="button"
                 onClick={() => setActiveTab('summary')}
@@ -556,7 +556,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
               </button>
             </div>
 
-            <div className="font-mono-num text-xs text-slate-500">
+            <div className="font-mono-num text-xs text-slate-500 dark:text-slate-400">
               {isAsaj ? 'Mode ASAJ: Urut No. Peserta' : `Seed: ${distribution.seed}`}
             </div>
           </div>
@@ -574,9 +574,9 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
           ) : activeTab === 'summary' ? (
             <div className="space-y-6">
               {/* Per-room distribution table */}
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                  <h2 className="text-base font-bold text-slate-900">
+              <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     {isAsaj
                       ? 'Tabel Distribusi ASAJ per Ruangan (Urut Nomor Peserta)'
                       : 'Tabel Distribusi & Checklist Validasi per Ruangan'}
@@ -588,13 +588,13 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                   )}
                 </div>
                 {filteredRoomReports.length === 0 ? (
-                  <div className="py-8 text-center text-sm text-slate-500">
+                  <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                     Tidak ada ruangan yang memuat peserta sesuai filter pencarian.
                   </div>
                 ) : (
-                  <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+                  <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 font-semibold text-slate-700">
+                    <thead className="bg-slate-50 font-semibold text-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                       <tr>
                         <th className="px-3 py-3">Ruang</th>
                         <th className="px-3 py-3">{isAsaj ? 'Mode' : 'Grup'}</th>
@@ -613,12 +613,12 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                         )}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {filteredRoomReports.map((rr) => {
                         const roomMatchCount = matchedCountByRoom.get(rr.roomId) ?? 0;
                         return (
-                        <tr key={rr.roomId} className="hover:bg-slate-50">
-                          <td className="px-3 py-2.5 font-bold text-slate-900">
+                        <tr key={rr.roomId} className="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                          <td className="px-3 py-2.5 font-bold text-slate-900 dark:text-slate-100">
                             <div className="flex items-center gap-2">
                               <span>{rr.roomName}</span>
                               {hasActiveFilter && roomMatchCount > 0 && (
@@ -720,9 +720,9 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
               </div>
 
               {/* Per-class distribution summary */}
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                  <h2 className="text-base font-bold text-slate-900">
+              <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     {isAsaj
                       ? 'Sebaran Ruangan per Kelas (Berdasarkan Urutan Nomor Peserta)'
                       : 'Verifikasi Pola Round-Robin (Setiap Kelas Muncul di Tepat 2 Ruangan)'}
@@ -734,7 +734,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                   )}
                 </div>
                 {filteredClassReports.length === 0 ? (
-                  <div className="py-8 text-center text-sm text-slate-500">
+                  <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                     Tidak ada kelas yang cocok dengan filter pencarian.
                   </div>
                 ) : (
@@ -751,7 +751,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                           }`}
                         >
                           <div>
-                            <span className="font-mono-num text-sm font-bold text-slate-900">
+                            <span className="font-mono-num text-sm font-bold text-slate-900 dark:text-slate-100">
                               {cr.kelas}
                             </span>{' '}
                             <span
@@ -766,7 +766,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                                 {classMatchCount} cocok
                               </span>
                             )}
-                            <div className="mt-0.5 text-slate-600">
+                            <div className="mt-0.5 text-slate-600 dark:text-slate-400">
                               {cr.roomNames.join(', ')}
                             </div>
                           </div>
@@ -798,14 +798,14 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
             </div>
           ) : (
             /* DENAH TEMPAT DUDUK ZIGZAG */
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="text-sm font-semibold text-slate-700">Pilih Ruangan:</label>
+                  <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Pilih Ruangan:</label>
                   <select
                     value={currentPlan?.roomId ?? ''}
                     onChange={(e) => setSelectedRoomId(Number(e.target.value))}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none"
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none dark:border-slate-700 dark:text-slate-100"
                   >
                     {seatingPlans.map((p) => (
                       <option key={p.roomId} value={p.roomId}>
@@ -817,9 +817,9 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
 
                 {currentPlan && (
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="text-slate-500">
+                    <span className="text-slate-500 dark:text-slate-400">
                       Saran sistem:{' '}
-                      <strong className="font-mono-num text-slate-800">
+                      <strong className="font-mono-num text-slate-800 dark:text-slate-200">
                         {currentPlan.suggestedRows} baris ×{' '}
                         {isSinglePerDesk
                           ? `${currentPlan.suggestedCols} meja`
@@ -827,7 +827,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                       </strong>
                     </span>
                     <span aria-hidden="true">·</span>
-                    <label className="flex items-center gap-1 text-slate-700">
+                    <label className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
                       Baris:
                       <input
                         type="number"
@@ -835,10 +835,10 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                         max={20}
                         value={overrideRows}
                         onChange={(e) => setOverrideRows(e.target.value)}
-                        className="w-14 rounded border border-slate-300 px-2 py-1 font-mono-num focus:border-indigo-600 focus:outline-none"
+                        className="w-14 rounded border border-slate-300 px-2 py-1 font-mono-num focus:border-indigo-600 focus:outline-none dark:border-slate-700"
                       />
                     </label>
-                    <label className="flex items-center gap-1 text-slate-700">
+                    <label className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
                       {isSinglePerDesk ? 'Meja/Baris:' : 'Kursi/Baris (genap):'}
                       <input
                         type="number"
@@ -847,7 +847,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                         step={isSinglePerDesk ? 1 : 2}
                         value={overrideCols}
                         onChange={(e) => setOverrideCols(e.target.value)}
-                        className="w-14 rounded border border-slate-300 px-2 py-1 font-mono-num focus:border-indigo-600 focus:outline-none"
+                        className="w-14 rounded border border-slate-300 px-2 py-1 font-mono-num focus:border-indigo-600 focus:outline-none dark:border-slate-700"
                       />
                     </label>
                     <button
@@ -917,7 +917,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
 
               {currentPlan && (
                 <div className="mt-5">
-                  <div className="mx-auto mb-5 max-w-md rounded-lg border border-slate-300 bg-slate-100 py-2.5 text-center text-xs font-bold tracking-wide text-slate-800">
+                  <div className="mx-auto mb-5 max-w-md rounded-lg border border-slate-300 bg-slate-100 py-2.5 text-center text-xs font-bold tracking-wide text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                     DEPAN KELAS / MEJA PENGAWAS &amp; PAPAN TULIS
                   </div>
 
@@ -936,7 +936,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
 
                       return (
                         <div key={rowNum} className="flex items-center gap-3">
-                          <div className="flex w-24 shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-500">
+                          <div className="flex w-24 shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
                             <span className="font-mono-num">Baris {rowNum}</span>
                             {isLTR ? (
                               <ArrowRight className="h-3.5 w-3.5 text-indigo-600" />
@@ -960,7 +960,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                                 return (
                                   <div
                                     key={dCol}
-                                    className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-3 text-center text-xs text-slate-400"
+                                    className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-3 text-center text-xs text-slate-400 dark:border-slate-700"
                                   >
                                     Meja Kosong
                                   </div>
@@ -1003,12 +1003,12 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                                             {st.nomor_peserta ?? '-'}
                                           </div>
                                           <div
-                                            className="mt-0.5 truncate text-xs font-bold uppercase text-slate-800"
+                                            className="mt-0.5 truncate text-xs font-bold uppercase text-slate-800 dark:text-slate-200"
                                             title={st.nama}
                                           >
                                             {st.nama}
                                           </div>
-                                          <div className="font-mono-num text-[11px] font-semibold text-slate-500">
+                                          <div className="font-mono-num text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                                             {st.kelas} · {st.jk}
                                           </div>
                                         </>
@@ -1047,7 +1047,7 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                                         : `${desk.pairGender}-${desk.pairGender}`}
                                     </span>
                                   </div>
-                                  <div className="grid grid-cols-2 divide-x divide-slate-200">
+                                  <div className="grid grid-cols-2 divide-x divide-slate-200 dark:divide-slate-700">
                                     {visualSeats.map((seat) => {
                                       const isSearchMatch =
                                         hasActiveFilter && seat.student
@@ -1073,12 +1073,12 @@ export const Step6DistributionView: React.FC<Step6DistributionViewProps> = ({
                                                 {seat.student.nomor_peserta ?? '-'}
                                               </div>
                                               <div
-                                                className="truncate text-xs font-semibold text-slate-800"
+                                                className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200"
                                                 title={seat.student.nama}
                                               >
                                                 {seat.student.nama}
                                               </div>
-                                              <div className="font-mono-num text-[11px] font-medium text-slate-500">
+                                              <div className="font-mono-num text-[11px] font-medium text-slate-500 dark:text-slate-400">
                                                 {seat.student.kelas} · {seat.student.jk}
                                               </div>
                                             </>
