@@ -194,6 +194,39 @@ class ExamDatabase {
         detail TEXT NOT NULL,
         timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
       );
+
+      CREATE TABLE IF NOT EXISTS app_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS praktik_students (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nomor_urut_excel INTEGER NOT NULL,
+        nisn TEXT NOT NULL DEFAULT '',
+        nipd TEXT NOT NULL DEFAULT '',
+        nama TEXT NOT NULL,
+        jk TEXT NOT NULL CHECK(jk IN ('L', 'P')),
+        kelas TEXT NOT NULL,
+        nomor_peserta TEXT DEFAULT NULL,
+        tempat_lahir TEXT NOT NULL DEFAULT '',
+        tanggal_lahir TEXT NOT NULL DEFAULT ''
+      );
+
+      CREATE TABLE IF NOT EXISTS master_students (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nomor_urut_excel INTEGER NOT NULL,
+        nisn TEXT NOT NULL DEFAULT '',
+        nipd TEXT NOT NULL DEFAULT '',
+        nama TEXT NOT NULL,
+        jk TEXT NOT NULL CHECK(jk IN ('L', 'P')),
+        kelas TEXT NOT NULL,
+        tingkat INTEGER NOT NULL CHECK(tingkat IN (7, 8, 9)),
+        is_khusus INTEGER NOT NULL DEFAULT 0,
+        tempat_lahir TEXT NOT NULL DEFAULT '',
+        tanggal_lahir TEXT NOT NULL DEFAULT '',
+        foto_path TEXT NOT NULL DEFAULT ''
+      );
     `);
         const ensureColumn = (table, column, defSql) => {
             const cols = this.db.prepare(`PRAGMA table_info(${table})`).all();

@@ -128,16 +128,18 @@ function buildGenderPairs(students) {
         }
         return out;
     };
-    // Place cross-class pairs first (interleaved L-L and P-P), then any exhausted-class fallback pairs,
-    // and finally at most 1 single-occupant desk.
+    // Place any single-occupant desk in the front row (row 1, Meja 01) nearest the Pengawas,
+    // followed by cross-class pairs (interleaved L-L and P-P) and exhausted-class fallback pairs.
+    const singles = [];
+    if (resL.single)
+        singles.push(resL.single);
+    if (resP.single)
+        singles.push(resP.single);
     const merged = [
+        ...singles,
         ...interleave(resL.crossPairs, resP.crossPairs),
         ...interleave(resL.samePairs, resP.samePairs),
     ];
-    if (resL.single)
-        merged.push(resL.single);
-    if (resP.single)
-        merged.push(resP.single);
     return merged;
 }
 /**

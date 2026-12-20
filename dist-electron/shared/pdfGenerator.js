@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.generateKartuPesertaPdf = generateKartuPesertaPdf;
+exports.generateKartuPraktikPdf = generateKartuPraktikPdf;
 exports.generateLabelSoalPdf = generateLabelSoalPdf;
 exports.generateLabelLjkPdf = generateLabelLjkPdf;
 exports.generateDaftarPesertaPdf = generateDaftarPesertaPdf;
@@ -13,6 +14,8 @@ exports.generateDenahRuanganPdf = generateDenahRuanganPdf;
 exports.generatePanduanPanitiaPdf = generatePanduanPanitiaPdf;
 exports.generateSkenarioPdf = generateSkenarioPdf;
 exports.generateBeritaAcaraPdf = generateBeritaAcaraPdf;
+exports.getLjkEventTitle = getLjkEventTitle;
+exports.generateLjkPdf = generateLjkPdf;
 const fontkit_1 = __importDefault(require("@pdf-lib/fontkit"));
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
@@ -1288,6 +1291,411 @@ async function generateKartuPesertaPdf(params) {
                 size: baseFontSize,
                 font: fontRegular,
                 color: (0, pdf_lib_1.rgb)(0.24, 0.28, 0.36),
+            });
+        }
+    }
+    return pdfDoc.save();
+}
+function formatNomorPesertaSpaced(raw) {
+    const clean = sanitizePdfText(raw ?? '').trim();
+    if (!clean)
+        return '-';
+    if (!clean.includes('-'))
+        return clean;
+    return clean
+        .split('-')
+        .map((part) => part
+        .trim()
+        .split('')
+        .join(' '))
+        .join('  -  ');
+}
+function formatKelasDisplay(kelas) {
+    const clean = sanitizePdfText(kelas).trim().toUpperCase();
+    const match = clean.match(/^([789])\s*([A-Z0-9]+)$/);
+    if (match)
+        return `${match[1]} ${match[2]}`;
+    return clean || '-';
+}
+/**
+ * MODUL BARU: Kartu Tanda Peserta Ujian Sekolah Praktik (A6 Portrait, 4 kartu per lembar A4 2x2)
+ * Sesuai template resmi:
+ * - Kop Sekolah
+ * - Judul: KARTU TANDA PESERTA / UJIAN SEKOLAH PRAKTIK / TAHUN AJARAN <tahunAjaran>
+ * - Identitas 4 baris: NOMOR PESERTA, NAMA SISWA, KELAS, NIS / NISN
+ * - Subjudul: JADWAL US PRAKTIK
+ * - Tabel 4 kolom: No. | Hari / Tanggal Pelaksanaan (KOSONG) | Mata Pelajaran | Paraf Penguji (KOSONG)
+ * - Pengesahan Kepala Sekolah di kanan bawah dengan garis bawah nama
+ */
+async function generateKartuPraktikPdf(params) {
+    const { tahunAjaran, lokasiPengesahan, tanggalPengesahan, school, students, subjects, subjectItems, assets, } = params;
+    const pdfDoc = await pdf_lib_1.PDFDocument.create();
+    const { fontRegular, fontBold } = await embedTahomaFonts(pdfDoc);
+    const logoImg = await tryEmbedImage(pdfDoc, assets?.logoBytes);
+    const kopUtuhImg = school.kop_mode === 'utuh' ? await tryEmbedImage(pdfDoc, assets?.kopUtuhBytes) : null;
+    const ttdImg = await tryEmbedImage(pdfDoc, assets?.ttdBytes);
+    const cleanLokasi = sanitizePdfText(lokasiPengesahan || school.lokasi_pengesahan || '').trim();
+    const cleanTgl = tanggalPengesahan ? formatTanggalIndoLong(tanggalPengesahan) : '';
+    const pengesahanLine = [cleanLokasi, cleanTgl].filter(Boolean).join(', ');
+    const cleanTahun = sanitizePdfText(tahunAjaran || '').trim().replace(/\//g, ' - ') || '2025 - 2026';
+    const normalizedSubjectItems = (0, validation_1.normalizePraktikSubjectItems)(subjectItems && subjectItems.length > 0 ? subjectItems : subjects).map((item) => ({
+        nama: sanitizePdfText(item.nama).trim(),
+        target: item.target,
+    })).filter((item) => Boolean(item.nama));
+    const cardW = A4_WIDTH / 2; // 105 mm = 297.64 pt
+    const cardH = A4_HEIGHT / 2; // 148.5 mm = 420.94 pt
+    const drawCropMarks = (page) => {
+        const c = (0, pdf_lib_1.rgb)(0.55, 0.55, 0.55);
+        const len = 8;
+        page.drawLine({ start: { x: cardW, y: 0 }, end: { x: cardW, y: len }, thickness: 0.5, color: c });
+        page.drawLine({ start: { x: cardW, y: A4_HEIGHT - len }, end: { x: cardW, y: A4_HEIGHT }, thickness: 0.5, color: c });
+        page.drawLine({ start: { x: cardW, y: cardH - len }, end: { x: cardW, y: cardH + len }, thickness: 0.5, color: c });
+        page.drawLine({ start: { x: 0, y: cardH }, end: { x: len, y: cardH }, thickness: 0.5, color: c });
+        page.drawLine({ start: { x: A4_WIDTH - len, y: cardH }, end: { x: A4_WIDTH, y: cardH }, thickness: 0.5, color: c });
+        page.drawLine({ start: { x: cardW - len, y: cardH }, end: { x: cardW + len, y: cardH }, thickness: 0.5, color: c });
+        page.drawLine({
+            start: { x: cardW, y: 8 },
+            end: { x: cardW, y: A4_HEIGHT - 8 },
+            thickness: 0.3,
+            dashArray: [3, 3],
+            color: (0, pdf_lib_1.rgb)(0.75, 0.75, 0.75),
+        });
+        page.drawLine({
+            start: { x: 8, y: cardH },
+            end: { x: A4_WIDTH - 8, y: cardH },
+            thickness: 0.3,
+            dashArray: [3, 3],
+            color: (0, pdf_lib_1.rgb)(0.75, 0.75, 0.75),
+        });
+    };
+    const borderColor = (0, pdf_lib_1.rgb)(0.18, 0.22, 0.28);
+    const textDark = (0, pdf_lib_1.rgb)(0.04, 0.06, 0.12);
+    const baseFontSize = 8;
+    for (let i = 0; i < students.length; i += 4) {
+        const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
+        drawCropMarks(page);
+        for (let slot = 0; slot < 4 && i + slot < students.length; slot++) {
+            const student = students[i + slot];
+            const col = slot % 2;
+            const row = Math.floor(slot / 2);
+            const originX = col * cardW;
+            const originY = row === 0 ? cardH : 0;
+            const pad = 4;
+            const boxX = originX + pad;
+            const boxY = originY + pad;
+            const boxW = cardW - pad * 2; // 289.64 pt
+            const boxH = cardH - pad * 2; // 412.94 pt
+            // Subtle card border along A6 bounds
+            page.drawRectangle({
+                x: boxX,
+                y: boxY,
+                width: boxW,
+                height: boxH,
+                borderWidth: 0.65,
+                borderColor: (0, pdf_lib_1.rgb)(0.72, 0.76, 0.82),
+            });
+            // Header Kop Sekolah
+            let cursorY = boxY + boxH - 11;
+            if (kopUtuhImg) {
+                const kopDims = kopUtuhImg.scaleToFit(boxW - 10, 18 * MM);
+                const kopTop = boxY + boxH - 4;
+                page.drawImage(kopUtuhImg, {
+                    x: boxX + (boxW - kopDims.width) / 2,
+                    y: kopTop - kopDims.height,
+                    width: kopDims.width,
+                    height: kopDims.height,
+                });
+                cursorY = kopTop - kopDims.height - 2;
+            }
+            else {
+                const kopLeft = boxX + 8;
+                if (logoImg) {
+                    const logoDims = logoImg.scaleToFit(28, 28);
+                    page.drawImage(logoImg, {
+                        x: kopLeft,
+                        y: cursorY - logoDims.height + 6,
+                        width: logoDims.width,
+                        height: logoDims.height,
+                    });
+                }
+                const textCenterX = boxX + (logoImg ? 38 : 8) + (boxW - (logoImg ? 46 : 16)) / 2;
+                const schoolMaxW = boxW - (logoImg ? 48 : 18);
+                const schoolName = truncateText(school.nama_sekolah.toUpperCase(), fontBold, 9.5, schoolMaxW);
+                const schoolW = fontBold.widthOfTextAtSize(schoolName, 9.5);
+                page.drawText(schoolName, {
+                    x: textCenterX - schoolW / 2,
+                    y: cursorY,
+                    size: 9.5,
+                    font: fontBold,
+                    color: textDark,
+                });
+                cursorY -= 9.5;
+                const addr = truncateText(school.alamat, fontRegular, 7.2, schoolMaxW);
+                const addrW = fontRegular.widthOfTextAtSize(addr, 7.2);
+                page.drawText(addr, {
+                    x: textCenterX - addrW / 2,
+                    y: cursorY,
+                    size: 7.2,
+                    font: fontRegular,
+                    color: (0, pdf_lib_1.rgb)(0.25, 0.28, 0.34),
+                });
+                cursorY -= 9;
+                const npsnTxt = sanitizePdfText(`NPSN: ${school.npsn}`);
+                const npsnW = fontRegular.widthOfTextAtSize(npsnTxt, 7.2);
+                page.drawText(npsnTxt, {
+                    x: textCenterX - npsnW / 2,
+                    y: cursorY,
+                    size: 7.2,
+                    font: fontRegular,
+                    color: (0, pdf_lib_1.rgb)(0.25, 0.28, 0.34),
+                });
+                cursorY -= 4.5;
+                page.drawLine({
+                    start: { x: boxX + 6, y: cursorY },
+                    end: { x: boxX + boxW - 6, y: cursorY },
+                    thickness: 1.1,
+                    color: textDark,
+                });
+            }
+            // Title Banner (3 centered bold lines)
+            cursorY -= 9.5;
+            const titleLines = [
+                { text: 'KARTU TANDA PESERTA', size: 9 },
+                { text: 'UJIAN SEKOLAH PRAKTIK', size: 9 },
+                { text: `TAHUN AJARAN ${cleanTahun}`, size: 9 },
+            ];
+            for (const tl of titleLines) {
+                const fitted = truncateText(tl.text, fontBold, tl.size, boxW - 14);
+                const tw = fontBold.widthOfTextAtSize(fitted, tl.size);
+                page.drawText(fitted, {
+                    x: boxX + (boxW - tw) / 2,
+                    y: cursorY,
+                    size: tl.size,
+                    font: fontBold,
+                    color: textDark,
+                });
+                cursorY -= 10.2;
+            }
+            // 4-Row Identity Table
+            cursorY += 5;
+            const tblX = boxX + 10;
+            const tblW = boxW - 20; // 269.64 pt
+            const idRowH = 13.5;
+            const idLabelW = 78;
+            const idValW = tblW - idLabelW;
+            const idRows = [
+                ['NOMOR PESERTA', formatNomorPesertaSpaced(student.nomor_peserta)],
+                ['NAMA SISWA', sanitizePdfText(student.nama || '-').toUpperCase()],
+                ['KELAS', formatKelasDisplay(student.kelas)],
+                ['NIS / NISN', `${student.nipd || '-'} / ${student.nisn || '-'}`],
+            ];
+            for (const [label, val] of idRows) {
+                const ry = cursorY - idRowH;
+                page.drawRectangle({
+                    x: tblX,
+                    y: ry,
+                    width: idLabelW,
+                    height: idRowH,
+                    borderWidth: 0.55,
+                    borderColor,
+                });
+                page.drawRectangle({
+                    x: tblX + idLabelW,
+                    y: ry,
+                    width: idValW,
+                    height: idRowH,
+                    borderWidth: 0.55,
+                    borderColor,
+                });
+                page.drawText(truncateText(label, fontRegular, baseFontSize, idLabelW - 6), {
+                    x: tblX + 4,
+                    y: ry + (idRowH - baseFontSize) / 2 + 1.4,
+                    size: baseFontSize,
+                    font: fontRegular,
+                    color: textDark,
+                });
+                page.drawText(truncateText(val, fontBold, baseFontSize, idValW - 8), {
+                    x: tblX + idLabelW + 4,
+                    y: ry + (idRowH - baseFontSize) / 2 + 1.4,
+                    size: baseFontSize,
+                    font: fontBold,
+                    color: textDark,
+                });
+                cursorY = ry;
+            }
+            // Section label: JADWAL US PRAKTIK
+            cursorY -= 12.5;
+            page.drawText('JADWAL US PRAKTIK', {
+                x: tblX - 2,
+                y: cursorY,
+                size: 8.8,
+                font: fontBold,
+                color: textDark,
+            });
+            // 4-Column Schedule Table: No. | Hari / Tanggal Pelaksanaan | Mata Pelajaran | Paraf Penguji
+            cursorY -= 4;
+            const wNo = 22;
+            const wHariTgl = 74;
+            const wParaf = 56;
+            const wMapel = tblW - wNo - wHariTgl - wParaf; // 117.64 pt
+            const cols = [
+                { lines: ['No.'], w: wNo },
+                { lines: ['Hari / Tanggal', 'Pelaksanaan'], w: wHariTgl },
+                { lines: ['Mata Pelajaran'], w: wMapel },
+                { lines: ['Paraf Penguji'], w: wParaf },
+            ];
+            const headerH = 24;
+            const headerBottomY = cursorY - headerH;
+            let cx = tblX;
+            for (const c of cols) {
+                page.drawRectangle({
+                    x: cx,
+                    y: headerBottomY,
+                    width: c.w,
+                    height: headerH,
+                    borderWidth: 0.6,
+                    borderColor,
+                });
+                if (c.lines.length === 1) {
+                    const hdrTxt = truncateText(c.lines[0], fontBold, 8, c.w - 4);
+                    const tw = fontBold.widthOfTextAtSize(hdrTxt, 8);
+                    page.drawText(hdrTxt, {
+                        x: cx + (c.w - tw) / 2,
+                        y: headerBottomY + (headerH - 8) / 2 + 1.4,
+                        size: 8,
+                        font: fontBold,
+                        color: textDark,
+                    });
+                }
+                else {
+                    const l1 = truncateText(c.lines[0], fontBold, 7.6, c.w - 4);
+                    const l2 = truncateText(c.lines[1], fontBold, 7.6, c.w - 4);
+                    const w1 = fontBold.widthOfTextAtSize(l1, 7.6);
+                    const w2 = fontBold.widthOfTextAtSize(l2, 7.6);
+                    page.drawText(l1, {
+                        x: cx + (c.w - w1) / 2,
+                        y: headerBottomY + headerH - 10.2,
+                        size: 7.6,
+                        font: fontBold,
+                        color: textDark,
+                    });
+                    page.drawText(l2, {
+                        x: cx + (c.w - w2) / 2,
+                        y: headerBottomY + 4.2,
+                        size: 7.6,
+                        font: fontBold,
+                        color: textDark,
+                    });
+                }
+                cx += c.w;
+            }
+            cursorY = headerBottomY;
+            // Reserve space for bottom-right signature block
+            const sigBlockReservedH = pengesahanLine ? 62 : 52;
+            const sigReservedTopY = boxY + 5 + sigBlockReservedH;
+            const availableTableH = Math.max(20, cursorY - sigReservedTopY);
+            const studentSubjects = (0, validation_1.filterPraktikSubjectsForStudent)(normalizedSubjectItems, Boolean(student.isKhusus));
+            const count = studentSubjects.length;
+            if (count > 0) {
+                const rawRowH = availableTableH / count;
+                const rowH = Math.min(16, Math.max(10.2, rawRowH));
+                const maxFitRows = Math.max(1, Math.floor(availableTableH / rowH));
+                const visibleSubjects = studentSubjects.slice(0, maxFitRows);
+                const rowFontSize = rowH < 12.5 ? 7 : 7.8;
+                for (let rIdx = 0; rIdx < visibleSubjects.length; rIdx++) {
+                    const subjectName = visibleSubjects[rIdx];
+                    const ry = cursorY - rowH;
+                    const cells = [
+                        { text: String(rIdx + 1), w: wNo, centered: true },
+                        { text: '', w: wHariTgl, centered: true }, // Kosong per kelas punya jadwal berbeda
+                        { text: subjectName, w: wMapel, centered: false },
+                        { text: '', w: wParaf, centered: true }, // Kosong untuk paraf penguji
+                    ];
+                    let rx = tblX;
+                    for (const cell of cells) {
+                        page.drawRectangle({
+                            x: rx,
+                            y: ry,
+                            width: cell.w,
+                            height: rowH,
+                            borderWidth: 0.48,
+                            borderColor,
+                        });
+                        if (cell.text) {
+                            const fitted = truncateText(cell.text, fontRegular, rowFontSize, cell.w - 6);
+                            const tw = fontRegular.widthOfTextAtSize(fitted, rowFontSize);
+                            page.drawText(fitted, {
+                                x: cell.centered ? rx + (cell.w - tw) / 2 : rx + 4,
+                                y: ry + (rowH - rowFontSize) / 2 + 1.2,
+                                size: rowFontSize,
+                                font: fontRegular,
+                                color: textDark,
+                            });
+                        }
+                        rx += cell.w;
+                    }
+                    cursorY = ry;
+                }
+            }
+            else {
+                page.drawText('Daftar mata pelajaran praktik belum diatur.', {
+                    x: tblX + 4,
+                    y: cursorY - 12,
+                    size: 7.5,
+                    font: fontRegular,
+                    color: (0, pdf_lib_1.rgb)(0.45, 0.45, 0.5),
+                });
+            }
+            // Bottom-Right Pengesahan / Signature Block
+            const sigX = boxX + boxW - 116;
+            const sigMaxW = 108;
+            const sigBottomY = Math.max(boxY + 6, Math.min(boxY + 10, cursorY - sigBlockReservedH));
+            if (ttdImg) {
+                const ttdDims = ttdImg.scaleToFit(94, 34);
+                page.drawImage(ttdImg, {
+                    x: sigX + 4,
+                    y: sigBottomY + 23 - ttdDims.height / 2,
+                    width: ttdDims.width,
+                    height: ttdDims.height,
+                });
+            }
+            if (pengesahanLine) {
+                page.drawText(truncateText(pengesahanLine, fontRegular, baseFontSize, sigMaxW), {
+                    x: sigX,
+                    y: sigBottomY + 46,
+                    size: baseFontSize,
+                    font: fontRegular,
+                    color: textDark,
+                });
+            }
+            page.drawText('Kepala Sekolah,', {
+                x: sigX,
+                y: sigBottomY + 37,
+                size: baseFontSize,
+                font: fontRegular,
+                color: textDark,
+            });
+            const kepsekText = truncateText(school.nama_kepsek || '-', fontBold, baseFontSize, sigMaxW);
+            const kepsekTextW = fontBold.widthOfTextAtSize(kepsekText, baseFontSize);
+            page.drawText(kepsekText, {
+                x: sigX,
+                y: sigBottomY + 10,
+                size: baseFontSize,
+                font: fontBold,
+                color: textDark,
+            });
+            page.drawLine({
+                start: { x: sigX, y: sigBottomY + 8.5 },
+                end: { x: sigX + kepsekTextW, y: sigBottomY + 8.5 },
+                thickness: 0.6,
+                color: textDark,
+            });
+            page.drawText(truncateText((0, validation_1.formatKepsekIdLabel)(school.nip_kepsek, school.nuptk_kepsek), fontRegular, baseFontSize, sigMaxW), {
+                x: sigX,
+                y: sigBottomY,
+                size: baseFontSize,
+                font: fontRegular,
+                color: textDark,
             });
         }
     }
@@ -3496,15 +3904,16 @@ async function generatePanduanPanitiaPdf() {
     });
     y -= 20;
     const steps = [
-        ['Langkah 1: Buat atau Pilih Event', 'Buat event ujian baru (ASTS, ASAS, ASAJ, atau ASAT) beserta tahun ajaran dan tanggal pelaksanaan. Setiap event menyimpan data terpisah. Khusus ASAJ hanya untuk Tingkat 9 dengan aturan distribusi & tempat duduk khusus.'],
-        ['Langkah 2: Import Peserta (Excel) & Pas Foto', 'Unduh template Excel yang memuat kolom Nomor, Nomor Peserta (opsional), NISN, NIPD, NAMA PESERTA, JK (L/P), KELAS, Tempat Lahir, dan Tanggal Lahir. Anda juga dapat mengunggah Pas Foto per siswa (nama file bebas) atau upload massal file ZIP berisi foto berformat nisn.jpg.'],
-        ['Langkah 3: Generate Nomor Peserta', 'Klik tombol Generate Nomor Peserta. Untuk ASTS/ASAS/ASAT menghasilkan 4 digit ([Tingkat][001..]), sedangkan khusus ASAJ menghasilkan format 02-13-0207-001-8 dengan kode wilayah/sekolah yang dapat diatur dan kode unik menurun berulang (8,7,6,5,4,3,2,1,9).'],
-        ['Langkah 4: Atur Ruangan & Kapasitas', 'Tambahkan ruangan ujian (Ruang 01, Ruang 02, dst). Kapasitas tiap ruangan boleh berbeda sesuai kondisi ruang sebenarnya.'],
-        ['Langkah 5: Atur Reguler & Santri (Opsional)', 'Tandai kelas tertentu sebagai kelompok Santri jika perlu dipisahkan dari Reguler. Pada event non-ASAJ, kelompok Santri hanya digabung dengan sesama Santri.'],
-        ['Langkah 6: Distribusi Peserta & Denah Ruang', 'Klik Proses Distribusi. Pada ASTS/ASAS/ASAT: sistem memasangkan 2 kelas beda tingkat dengan 2 peserta per meja & paritas L/P seimbang. Khusus ASAJ: distribusi berurutan sesuai Nomor Peserta dengan 1 meja untuk 1 peserta, serta tombol Terapkan ke Semua Ruangan untuk menyamakan layout denah.'],
-        ['Langkah 7: Atur Jadwal Ujian', 'Atur referensi jam mulai ke-1/2/3 dan durasi global, input mata pelajaran beserta aturan kelasnya, lalu susun jadwal per tanggal atau impor lewat Excel.'],
-        ['Langkah 8: Cetak Dokumen PDF', 'Unduh dan cetak Kartu Peserta (A6 untuk umum, atau format khusus ASAJ ukuran 10x7 cm dua sisi dengan Pas Foto 2x3 cm & Jadwal), Label Amplop Soal & LJK (19 x 8,5 cm warna kustom), Daftar Peserta, Daftar Hadir, Label Nomor Meja (ASAJ = 10x7 cm tanpa Jadwal), dan Denah Zigzag (Bold).'],
-        ['Mode Portable Windows & Backup', 'Database SQLite (simpu_ujian.db), folder uploads/photos, dan auto-backup tersimpan otomatis di folder SIMPU_Data satu direktori dengan file aplikasi (.exe). Gunakan menu Backup & Restore untuk mencadangkan atau memindahkan database ke komputer lain.'],
+        ['Data Induk: Master Siswa Tahunan', 'Impor Excel siswa cukup 1x per tahun ajaran (Kelas 7, 8, 9), atur status Santri/Reguler, kelola mutasi masuk/keluar, dan simpan pas foto (.zip nisn.jpg).'],
+        ['Alur 1: Event Ujian', 'Buat event ujian baru (ASTS, ASAS, ASAJ, atau ASAT) beserta tahun ajaran, semester, dan tanggal. Khusus ASAJ membatasi peserta Kelas 9 dengan aturan 1 meja 1 peserta.'],
+        ['Alur 2: Peserta Event', 'Tarik atau sinkronkan peserta dari Master Siswa (ASAJ otomatis filter Kelas 9), impor Excel event, edit data, atau hapus massal lewat ceklis kiri.'],
+        ['Alur 3: Nomor Peserta', 'ASTS/ASAS/ASAT menghasilkan 4 digit ([Tingkat][001..]). Khusus ASAJ menghasilkan pola 02-13-0207-001-8 dengan kode wilayah/sekolah yang dapat diatur.'],
+        ['Alur 4: Ruangan & Kapasitas', 'Gunakan pemetaan otomatis Kelas <-> Ruang untuk mengambil kapasitas langsung dari jumlah siswa hasil import, lalu kapasitas tetap bebas diubah.'],
+        ['Alur 5: Reguler & Santri', 'Tandai kelas tertentu sebagai Santri jika perlu dipisahkan dari Reguler pada event non-ASAJ.'],
+        ['Alur 6: Distribusi & Denah', 'ASTS/ASAS/ASAT memasangkan 2 kelas beda tingkat (2 peserta/meja, L-L & P-P, ganjil di meja depan). ASAJ dibagi berurutan Nomor Peserta (1 meja 1 peserta).'],
+        ['Alur 7: Jadwal Ujian', 'Atur jam mulai, durasi, daftar mata pelajaran, dan jadwal per tanggal (manual atau impor Excel).'],
+        ['Alur 8: Cetak Dokumen & Arsip ZIP', 'Cetak seluruh PDF (Kartu, Label, Daftar Hadir, Denah Zigzag, Berita Acara, LJK) atau unduh Paket Lengkap (.zip) berisi PDF dan Excel Arsip 3 Sheet.'],
+        ['Output Tambahan & Penyimpanan Data', 'Tersedia Rekap Skenario Ruang (Excel/PDF) dan Kartu Ujian Praktik A6 (dengan pilihan mapel untuk Semua, Reguler, atau Santri). Aplikasi dimulai kosong tanpa data dummy; seluruh data tersimpan di SIMPU_Data dengan backup manual (.db).'],
     ];
     for (const [title, body] of steps) {
         if (y < 60) {
@@ -3537,6 +3946,10 @@ async function generatePanduanPanitiaPdf() {
             }
         }
         if (line) {
+            if (y < 30) {
+                page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
+                y = A4_HEIGHT - 28;
+            }
             page.drawText(line, { x: margin + 8, y, size: 10, font: fontRegular, color: (0, pdf_lib_1.rgb)(0.15, 0.18, 0.25) });
             y -= 18;
         }
@@ -4145,5 +4558,496 @@ async function generateBeritaAcaraPdf(params) {
         font: fontRegular,
         color: textCol,
     });
+    return pdfDoc.save();
+}
+function getLjkEventTitle(event) {
+    const semesterUpper = sanitizePdfText(event.semester || '').trim().toUpperCase();
+    switch (event.jenis) {
+        case 'ASTS':
+            return semesterUpper
+                ? `ASESMEN SUMATIF TENGAH SEMESTER (ASTS) ${semesterUpper}`
+                : 'ASESMEN SUMATIF TENGAH SEMESTER (ASTS)';
+        case 'ASAS':
+            return semesterUpper
+                ? `ASESMEN SUMATIF AKHIR SEMESTER (ASAS) ${semesterUpper}`
+                : 'ASESMEN SUMATIF AKHIR SEMESTER (ASAS)';
+        case 'ASAT':
+            return 'ASESMEN SUMATIF AKHIR TAHUN (ASAT)';
+        case 'ASAJ':
+            return 'ASESMEN SUMATIF AKHIR JENJANG (ASAJ)';
+        default:
+            return sanitizePdfText(String(event.jenis)).toUpperCase();
+    }
+}
+function drawLjkHatchedBox(page, x, y, w, h, borderColor) {
+    page.drawRectangle({
+        x,
+        y,
+        width: w,
+        height: h,
+        color: (0, pdf_lib_1.rgb)(1, 1, 1),
+        borderWidth: 0.65,
+        borderColor,
+    });
+    const step = 3.1;
+    const maxOffset = w + h;
+    for (let d = step; d < maxOffset; d += step) {
+        const x1 = d <= h ? x : x + (d - h);
+        const y1 = d <= h ? y + d : y + h;
+        const x2 = d <= w ? x + d : x + w;
+        const y2 = d <= w ? y : y + (d - w);
+        page.drawLine({
+            start: { x: x1, y: y1 },
+            end: { x: x2, y: y2 },
+            thickness: 0.4,
+            color: (0, pdf_lib_1.rgb)(0.35, 0.35, 0.35),
+        });
+    }
+}
+/**
+ * MODUL 15: Lembar Jawaban Komputer (LJK) Exam Reader (A4 Portrait)
+ * - Judul event, nama sekolah, logo sekolah, dan tahun ajaran mengikuti Event aktif & Profil Sekolah.
+ * - Mendukung 20 soal Pilihan Ganda (default ASTS) atau 40 soal Pilihan Ganda (default ASAS/ASAT/ASAJ).
+ * - Posisi kotak fiducial hitam, kolom Nomor Peserta (4 digit: tingkat 7/8/9 + 0..9 x 3),
+ *   dan gelembung A B C D mengikuti tata letak presisi LJK Exam Reader.
+ */
+async function generateLjkPdf(params) {
+    const { event, school, assets } = params;
+    const soalCount = params.soalCount ?? (event.jenis === 'ASTS' ? 20 : 40);
+    const pdfDoc = await pdf_lib_1.PDFDocument.create();
+    const { fontRegular, fontBold } = await embedTahomaFonts(pdfDoc);
+    const fontItalic = await pdfDoc.embedFont(pdf_lib_1.StandardFonts.HelveticaOblique);
+    const fontBoldItalic = await pdfDoc.embedFont(pdf_lib_1.StandardFonts.HelveticaBoldOblique);
+    const logoImg = await tryEmbedImage(pdfDoc, assets?.logoBytes);
+    const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
+    const blackCol = (0, pdf_lib_1.rgb)(0.02, 0.01, 0.01);
+    const labelCol = (0, pdf_lib_1.rgb)(0.14, 0.12, 0.13);
+    const borderCol = (0, pdf_lib_1.rgb)(0.12, 0.12, 0.14);
+    // 1. Centered Logo at top
+    if (logoImg) {
+        const dims = logoImg.scaleToFit(102, 82);
+        page.drawImage(logoImg, {
+            x: (A4_WIDTH - dims.width) / 2,
+            y: 747.7 + (82 - dims.height) / 2,
+            width: dims.width,
+            height: dims.height,
+        });
+    }
+    // 2. Centered Header Titles (Event Title, School Name, Tahun Ajaran)
+    const headerMaxW = A4_WIDTH - 48;
+    const eventTitle = getLjkEventTitle(event);
+    let titleFontSize = 13.8;
+    while (titleFontSize > 10 && fontBold.widthOfTextAtSize(eventTitle, titleFontSize) > headerMaxW) {
+        titleFontSize -= 0.3;
+    }
+    const fittedEventTitle = truncateText(eventTitle, fontBold, titleFontSize, headerMaxW);
+    page.drawText(fittedEventTitle, {
+        x: (A4_WIDTH - fontBold.widthOfTextAtSize(fittedEventTitle, titleFontSize)) / 2,
+        y: 732.5,
+        size: titleFontSize,
+        font: fontBold,
+        color: blackCol,
+    });
+    const schoolUpper = sanitizePdfText(school.nama_sekolah || '').toUpperCase();
+    let schoolFontSize = 13.8;
+    while (schoolFontSize > 10 && fontBold.widthOfTextAtSize(schoolUpper, schoolFontSize) > headerMaxW) {
+        schoolFontSize -= 0.3;
+    }
+    const fittedSchool = truncateText(schoolUpper, fontBold, schoolFontSize, headerMaxW);
+    page.drawText(fittedSchool, {
+        x: (A4_WIDTH - fontBold.widthOfTextAtSize(fittedSchool, schoolFontSize)) / 2,
+        y: 714.6,
+        size: schoolFontSize,
+        font: fontBold,
+        color: blackCol,
+    });
+    const rawTa = sanitizePdfText(event.tahun_ajaran || '').trim();
+    const formattedTa = rawTa.replace(/\s*\/\s*/g, ' / ');
+    const taLine = formattedTa ? `TAHUN AJARAN ${formattedTa}` : 'TAHUN AJARAN';
+    const fittedTa = truncateText(taLine, fontItalic, 12, headerMaxW);
+    page.drawText(fittedTa, {
+        x: (A4_WIDTH - fontItalic.widthOfTextAtSize(fittedTa, 12)) / 2,
+        y: 701.2,
+        size: 12,
+        font: fontItalic,
+        color: blackCol,
+    });
+    // Double horizontal rule beneath header
+    page.drawLine({
+        start: { x: 16.8, y: 695.1 },
+        end: { x: 579.6, y: 695.1 },
+        thickness: 2.9,
+        color: blackCol,
+    });
+    page.drawLine({
+        start: { x: 16.8, y: 691.3 },
+        end: { x: 579.6, y: 691.3 },
+        thickness: 1.45,
+        color: blackCol,
+    });
+    // 3. Identity & Score Table
+    const tblX = 31.8;
+    const tblCol1W = 155.46;
+    const tblCol2W = 269.52;
+    const tblCol3W = 106.92;
+    const tblTopY = 686.66;
+    const tblRowH = 17.05;
+    const idLabels = [
+        'NAMA PESERTA',
+        'KELAS / NOMOR INDUK',
+        'RUANG / NOMOR PESERTA',
+        'MATA PELAJARAN',
+        'HARI / TANGGAL',
+        'GURU MATA PELAJARAN',
+    ];
+    for (let r = 0; r < idLabels.length; r++) {
+        const rowY = tblTopY - (r + 1) * tblRowH;
+        // Label column
+        page.drawRectangle({
+            x: tblX,
+            y: rowY,
+            width: tblCol1W,
+            height: tblRowH,
+            borderWidth: 0.6,
+            borderColor: borderCol,
+        });
+        page.drawText(idLabels[r], {
+            x: tblX + 6,
+            y: rowY + 5,
+            size: 9.8,
+            font: fontRegular,
+            color: labelCol,
+        });
+        // Blank value column
+        page.drawRectangle({
+            x: tblX + tblCol1W,
+            y: rowY,
+            width: tblCol2W,
+            height: tblRowH,
+            borderWidth: 0.6,
+            borderColor: borderCol,
+        });
+    }
+    // Right NILAI box (header + merged writable cell)
+    const nilaiX = tblX + tblCol1W + tblCol2W;
+    const nilaiHeaderY = tblTopY - tblRowH;
+    page.drawRectangle({
+        x: nilaiX,
+        y: nilaiHeaderY,
+        width: tblCol3W,
+        height: tblRowH,
+        borderWidth: 0.6,
+        borderColor: borderCol,
+    });
+    const nilaiTxt = 'NILAI';
+    const nilaiTxtW = fontRegular.widthOfTextAtSize(nilaiTxt, 10.5);
+    page.drawText(nilaiTxt, {
+        x: nilaiX + (tblCol3W - nilaiTxtW) / 2,
+        y: nilaiHeaderY + 4.8,
+        size: 10.5,
+        font: fontRegular,
+        color: labelCol,
+    });
+    const nilaiBodyY = tblTopY - 6 * tblRowH;
+    page.drawRectangle({
+        x: nilaiX,
+        y: nilaiBodyY,
+        width: tblCol3W,
+        height: 5 * tblRowH,
+        borderWidth: 0.6,
+        borderColor: borderCol,
+    });
+    // 4. Strip above OMR box: NOMOR PESERTA box, Benar/Salah legend, A. PILIHAN GANDA
+    const stripBottomY = 559.16;
+    const stripH = 19.14;
+    page.drawRectangle({
+        x: 18.93,
+        y: stripBottomY,
+        width: 114.0,
+        height: stripH,
+        borderWidth: 0.85,
+        borderColor: blackCol,
+    });
+    const npHeader = 'NOMOR PESERTA';
+    const npHeaderW = fontRegular.widthOfTextAtSize(npHeader, 9.8);
+    page.drawText(npHeader, {
+        x: 18.93 + (114.0 - npHeaderW) / 2,
+        y: stripBottomY + 6.0,
+        size: 9.8,
+        font: fontRegular,
+        color: blackCol,
+    });
+    // Right remainder of top strip (Benar/Salah legend + A. PILIHAN GANDA)
+    page.drawRectangle({
+        x: 18.93 + 114.0,
+        y: stripBottomY,
+        width: 557.64 - 114.0,
+        height: stripH,
+        borderWidth: 0.85,
+        borderColor: blackCol,
+    });
+    // Legend: Benar (filled circle) & Salah (crossed + checked empty circles)
+    const legendCy = stripBottomY + stripH / 2 + 0.5;
+    const legendR = 4.9;
+    page.drawCircle({
+        x: 151.6,
+        y: legendCy,
+        size: legendR,
+        color: blackCol,
+        borderWidth: 1.5,
+        borderColor: blackCol,
+    });
+    page.drawText('Benar', {
+        x: 161.2,
+        y: legendCy - 3.6,
+        size: 9.8,
+        font: fontRegular,
+        color: blackCol,
+    });
+    // Salah icon 1: circle with X
+    const s1x = 220.2;
+    page.drawCircle({
+        x: s1x,
+        y: legendCy,
+        size: legendR,
+        color: (0, pdf_lib_1.rgb)(1, 1, 1),
+        borderWidth: 0.9,
+        borderColor: blackCol,
+    });
+    page.drawLine({
+        start: { x: s1x - 5.2, y: legendCy - 5.2 },
+        end: { x: s1x + 5.2, y: legendCy + 5.2 },
+        thickness: 2.1,
+        color: blackCol,
+    });
+    page.drawLine({
+        start: { x: s1x - 5.2, y: legendCy + 5.2 },
+        end: { x: s1x + 5.2, y: legendCy - 5.2 },
+        thickness: 2.1,
+        color: blackCol,
+    });
+    // Salah icon 2: circle with checkmark
+    const s2x = 237.8;
+    page.drawCircle({
+        x: s2x,
+        y: legendCy,
+        size: legendR,
+        color: (0, pdf_lib_1.rgb)(1, 1, 1),
+        borderWidth: 0.9,
+        borderColor: blackCol,
+    });
+    page.drawLine({
+        start: { x: s2x - 4.4, y: legendCy - 0.6 },
+        end: { x: s2x - 1.0, y: legendCy - 4.0 },
+        thickness: 2.1,
+        color: blackCol,
+    });
+    page.drawLine({
+        start: { x: s2x - 1.4, y: legendCy - 4.0 },
+        end: { x: s2x + 5.6, y: legendCy + 5.2 },
+        thickness: 2.1,
+        color: blackCol,
+    });
+    page.drawText('Salah', {
+        x: 250.0,
+        y: legendCy - 3.6,
+        size: 9.8,
+        font: fontRegular,
+        color: blackCol,
+    });
+    page.drawText('A. PILIHAN GANDA', {
+        x: 301.2,
+        y: legendCy - 3.8,
+        size: 10.5,
+        font: fontBold,
+        color: blackCol,
+    });
+    // 5. Main OMR Frame Box
+    const omrX = 18.93;
+    const omrY = 338.06;
+    const omrW = 557.64;
+    const omrH = stripBottomY - omrY; // 221.10 pt
+    page.drawRectangle({
+        x: omrX,
+        y: omrY,
+        width: omrW,
+        height: omrH,
+        color: (0, pdf_lib_1.rgb)(1, 1, 1),
+        borderWidth: 0.85,
+        borderColor: blackCol,
+    });
+    // 24 Black Square OMR Fiducial Markers (6 cols x 4 rows)
+    const markerXs = [26.53, 132.90, 239.94, 346.64, 453.35, 559.72];
+    const markerYs = [543.65, 476.99, 410.20, 343.35];
+    const markerSize = 8.75;
+    for (const mx of markerXs) {
+        for (const my of markerYs) {
+            page.drawRectangle({
+                x: mx,
+                y: my,
+                width: markerSize,
+                height: markerSize,
+                color: blackCol,
+            });
+        }
+    }
+    // 6. NOMOR PESERTA 4-Digit Grid (left side inside OMR box)
+    const npLabelColX = 44.7;
+    const npLabelColW = 13.0;
+    const npDigitColW = 13.25;
+    const npTopBoxY = 532.3;
+    const npTopBoxH = 20.4;
+    const npRowPitch = 13.3;
+    const npFirstRowCy = 521.0; // Row 0 center Y
+    const npGridBottomY = 394.3;
+    // Hatched box above the 0..9 index column + 4 white blank digit writing boxes above the bubble columns
+    drawLjkHatchedBox(page, npLabelColX, npTopBoxY, npLabelColW, npTopBoxH, blackCol);
+    for (let c = 0; c < 4; c++) {
+        const cx = npLabelColX + npLabelColW + c * npDigitColW;
+        page.drawRectangle({
+            x: cx,
+            y: npTopBoxY,
+            width: npDigitColW,
+            height: npTopBoxH,
+            color: (0, pdf_lib_1.rgb)(1, 1, 1),
+            borderWidth: 0.65,
+            borderColor: blackCol,
+        });
+    }
+    // Vertical column borders for rows 0..9 (left index column + 4 digit columns)
+    const npRowsTopY = npTopBoxY;
+    const npRowsH = npRowsTopY - npGridBottomY;
+    page.drawRectangle({
+        x: npLabelColX,
+        y: npGridBottomY,
+        width: npLabelColW,
+        height: npRowsH,
+        borderWidth: 0.65,
+        borderColor: blackCol,
+    });
+    for (let c = 0; c < 4; c++) {
+        const cx = npLabelColX + npLabelColW + c * npDigitColW;
+        page.drawRectangle({
+            x: cx,
+            y: npGridBottomY,
+            width: npDigitColW,
+            height: npRowsH,
+            borderWidth: 0.65,
+            borderColor: blackCol,
+        });
+    }
+    const bubbleRadius = 4.85;
+    const bubbleFontSize = 6.2;
+    const faintDigitCol = (0, pdf_lib_1.rgb)(0.66, 0.66, 0.68);
+    const indexDigitCol = (0, pdf_lib_1.rgb)(0.15, 0.15, 0.15);
+    for (let digit = 0; digit <= 9; digit++) {
+        const cy = npFirstRowCy - digit * npRowPitch;
+        const dStr = String(digit);
+        // Left digit index (0..9)
+        const idxW = fontRegular.widthOfTextAtSize(dStr, 8.2);
+        page.drawText(dStr, {
+            x: npLabelColX + (npLabelColW - idxW) / 2,
+            y: cy - 2.8,
+            size: 8.2,
+            font: fontRegular,
+            color: indexDigitCol,
+        });
+        // 4 Bubble columns: col 0 only shows 7, 8, 9 (SMP grade prefix); cols 1..3 show 0..9
+        for (let c = 0; c < 4; c++) {
+            if (c === 0 && digit < 7)
+                continue;
+            const bx = npLabelColX + npLabelColW + c * npDigitColW + npDigitColW / 2;
+            page.drawCircle({
+                x: bx,
+                y: cy,
+                size: bubbleRadius,
+                color: (0, pdf_lib_1.rgb)(1, 1, 1),
+                borderWidth: 0.65,
+                borderColor: borderCol,
+            });
+            const dw = fontRegular.widthOfTextAtSize(dStr, bubbleFontSize);
+            page.drawText(dStr, {
+                x: bx - dw / 2,
+                y: cy - 2.1,
+                size: bubbleFontSize,
+                font: fontRegular,
+                color: faintDigitCol,
+            });
+        }
+    }
+    // 7. A. PILIHAN GANDA Bubbles (20 soal = 2 columns, 40 soal = 4 columns)
+    const pgColCount = soalCount === 20 ? 2 : 4;
+    const pgColStartXs = [171.0, 277.6, 384.5, 491.2];
+    const pgOptPitch = 13.4;
+    const pgOptions = ['A', 'B', 'C', 'D'];
+    const pgNumFontSize = 9.0;
+    const pgHeaderFontSize = 9.5;
+    const drawPgFiveBlock = (startQ, firstBubbleCx, headerY, firstRowY) => {
+        // Option headers A B C D
+        for (let o = 0; o < 4; o++) {
+            const optCx = firstBubbleCx + o * pgOptPitch;
+            const letter = pgOptions[o];
+            const lw = fontRegular.widthOfTextAtSize(letter, pgHeaderFontSize);
+            page.drawText(letter, {
+                x: optCx - lw / 2,
+                y: headerY,
+                size: pgHeaderFontSize,
+                font: fontRegular,
+                color: blackCol,
+            });
+        }
+        // 5 Question rows
+        for (let r = 0; r < 5; r++) {
+            const qNum = startQ + r;
+            const cy = firstRowY - r * npRowPitch;
+            const qStr = String(qNum);
+            const qW = fontRegular.widthOfTextAtSize(qStr, pgNumFontSize);
+            page.drawText(qStr, {
+                x: firstBubbleCx - 11.5 - qW,
+                y: cy - 3.1,
+                size: pgNumFontSize,
+                font: fontRegular,
+                color: blackCol,
+            });
+            for (let o = 0; o < 4; o++) {
+                const bx = firstBubbleCx + o * pgOptPitch;
+                page.drawCircle({
+                    x: bx,
+                    y: cy,
+                    size: bubbleRadius,
+                    color: (0, pdf_lib_1.rgb)(1, 1, 1),
+                    borderWidth: 0.72,
+                    borderColor: borderCol,
+                });
+            }
+        }
+    };
+    for (let col = 0; col < pgColCount; col++) {
+        const firstBubbleCx = pgColStartXs[col];
+        const baseQ = col * 10 + 1;
+        // Upper 5 questions (1..5, 11..15, 21..25, 31..35)
+        drawPgFiveBlock(baseQ, firstBubbleCx, 533.0, 521.0);
+        // Lower 5 questions (6..10, 16..20, 26..30, 36..40)
+        drawPgFiveBlock(baseQ + 5, firstBubbleCx, 439.8, 428.0);
+    }
+    // 8. Bottom Section: B. URAIAN + 16 writing lines
+    page.drawText('B. URAIAN', {
+        x: 19.5,
+        y: 305.2,
+        size: 10,
+        font: fontBoldItalic,
+        color: blackCol,
+    });
+    const lineStartY = 285.14;
+    const lineStepY = 17.5;
+    for (let i = 0; i < 16; i++) {
+        const ly = lineStartY - i * lineStepY;
+        page.drawLine({
+            start: { x: 14.1, y: ly },
+            end: { x: 581.1, y: ly },
+            thickness: 0.48,
+            color: blackCol,
+        });
+    }
     return pdfDoc.save();
 }

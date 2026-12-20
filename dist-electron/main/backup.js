@@ -3,7 +3,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.runAutoBackup = runAutoBackup;
 exports.createManualBackup = createManualBackup;
 exports.listBackups = listBackups;
 exports.restoreDatabaseFromFile = restoreDatabaseFromFile;
@@ -18,42 +17,6 @@ function formatBackupTimestamp(d) {
     const hh = pad(d.getHours());
     const min = pad(d.getMinutes());
     return `${yyyy}-${mm}-${dd}_${hh}${min}`;
-}
-/**
- * Auto-backup on app startup:
- * - Copies SQLite DB to backup/YYYY-MM-DD_HHmm.db
- * - Purges backups older than 30 days
- */
-async function runAutoBackup(examDb) {
-    try {
-        const filename = `${formatBackupTimestamp(new Date())}.db`;
-        const targetPath = path_1.default.join(examDb.backupDir, filename);
-        // Flush WAL and write atomic backup copy
-        await examDb.db.backup(targetPath);
-        // Purge backups older than 30 days
-        const nowMs = Date.now();
-        const maxAgeMs = 30 * 24 * 60 * 60 * 1000;
-        const files = fs_1.default.readdirSync(examDb.backupDir);
-        for (const file of files) {
-            if (!file.endsWith('.db'))
-                continue;
-            const full = path_1.default.join(examDb.backupDir, file);
-            try {
-                const stat = fs_1.default.statSync(full);
-                if (nowMs - stat.mtimeMs > maxAgeMs) {
-                    fs_1.default.unlinkSync(full);
-                }
-            }
-            catch {
-                // ignore individual file errors
-            }
-        }
-        return targetPath;
-    }
-    catch (err) {
-        console.error('Auto-backup error:', err);
-        return null;
-    }
 }
 async function createManualBackup(examDb, targetFilePath) {
     const filename = `backup_manual_${formatBackupTimestamp(new Date())}.db`;

@@ -5,7 +5,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const path_1 = __importDefault(require("path"));
 const electron_1 = require("electron");
-const backup_1 = require("./backup");
 const database_1 = require("./database");
 const ipcHandlers_1 = require("./ipcHandlers");
 const seed_1 = require("./seed");
@@ -28,8 +27,8 @@ async function bootstrapElectron() {
     examDb = new database_1.ExamDatabase(userDataDir);
     (0, store_1.getPreferencesStore)(userDataDir);
     (0, seed_1.seedInitialDataIfEmpty)(examDb);
-    await (0, backup_1.runAutoBackup)(examDb);
     const service = new services_1.ExamService(examDb);
+    service.backfillMasterFromLatestEventIfNeeded();
     (0, ipcHandlers_1.registerIpcHandlers)(service);
     mainWindow = new electron_1.BrowserWindow({
         width: 1366,

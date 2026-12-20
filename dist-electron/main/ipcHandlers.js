@@ -44,7 +44,6 @@ function registerIpcHandlers(service) {
     electron_1.ipcMain.handle('events:update', (_e, id, input) => service.updateEvent(id, input));
     electron_1.ipcMain.handle('events:updateTiming', (_e, id, input) => service.updateEventScheduleTiming(id, input));
     electron_1.ipcMain.handle('events:duplicate', (_e, id) => service.duplicateEvent(id));
-    electron_1.ipcMain.handle('events:skenarioPreset', () => service.createSkenarioPresetEvent());
     electron_1.ipcMain.handle('events:delete', (_e, id) => {
         service.deleteEvent(id);
         return true;
@@ -63,6 +62,9 @@ function registerIpcHandlers(service) {
     electron_1.ipcMain.handle('school:deleteImage', (_e, kind) => withSchoolImages(service.deleteUploadImage(kind)));
     // Students & Excel
     electron_1.ipcMain.handle('students:list', (_e, eventId) => service.listStudents(eventId));
+    electron_1.ipcMain.handle('students:create', (_e, eventId, input) => service.createStudent(eventId, input));
+    electron_1.ipcMain.handle('students:update', (_e, eventId, studentId, input) => service.updateStudent(eventId, studentId, input));
+    electron_1.ipcMain.handle('students:deleteMany', (_e, eventId, studentIds) => service.deleteStudents(eventId, studentIds));
     electron_1.ipcMain.handle('students:clear', (_e, eventId) => {
         service.clearEventStudents(eventId);
         return true;
@@ -91,6 +93,37 @@ function registerIpcHandlers(service) {
         const bytes = service.exportSkenarioExcel(eventId);
         return saveBinaryWithDialog(`Skenario_Pembagian_Ruang_${eventId}.xlsx`, [{ name: 'Excel Workbook', extensions: ['xlsx'] }], bytes, true);
     });
+    electron_1.ipcMain.handle('excel:exportArsip', async (_e, eventId) => {
+        const ev = service.getEventById(eventId);
+        const safeJenis = ev?.jenis ?? 'Ujian';
+        const bytes = service.exportArchiveWorkbookExcel(eventId);
+        return saveBinaryWithDialog(`Arsip_Data_dan_Skenario_${safeJenis}.xlsx`, [{ name: 'Excel Workbook', extensions: ['xlsx'] }], bytes, true);
+    });
+    electron_1.ipcMain.handle('students:syncMaster', (_e, eventId) => service.syncEventStudentsFromMaster(eventId));
+    // Master Siswa Tahunan
+    electron_1.ipcMain.handle('master:list', () => service.listMasterStudents());
+    electron_1.ipcMain.handle('master:classes', () => service.listMasterClassesWithStats());
+    electron_1.ipcMain.handle('master:toggleKhusus', (_e, kelas, isKhusus) => {
+        service.toggleMasterClassKhusus(kelas, isKhusus);
+        return true;
+    });
+    electron_1.ipcMain.handle('master:create', (_e, input) => service.createMasterStudent(input));
+    electron_1.ipcMain.handle('master:update', (_e, id, input) => service.updateMasterStudent(id, input));
+    electron_1.ipcMain.handle('master:deleteMany', (_e, ids) => service.deleteMasterStudents(ids));
+    electron_1.ipcMain.handle('master:clear', () => {
+        service.clearMasterStudents();
+        return true;
+    });
+    electron_1.ipcMain.handle('master:excelPreview', (_e, base64Bytes, replaceExisting) => {
+        const buf = new Uint8Array(Buffer.from(base64Bytes, 'base64'));
+        return service.previewMasterExcel(buf, replaceExisting);
+    });
+    electron_1.ipcMain.handle('master:excelCommit', (_e, rows, replaceExisting) => service.commitMasterExcelImport(rows, replaceExisting));
+    electron_1.ipcMain.handle('master:photos', () => service.getMasterStudentPhotosMap());
+    electron_1.ipcMain.handle('master:uploadPhoto', (_e, studentId, filename, base64Data) => service.saveMasterStudentPhoto(studentId, filename, base64Data));
+    electron_1.ipcMain.handle('master:deletePhoto', (_e, studentId) => service.deleteMasterStudentPhoto(studentId));
+    electron_1.ipcMain.handle('master:uploadPhotoZip', (_e, zipBase64) => service.importMasterStudentPhotosZip(zipBase64));
+    electron_1.ipcMain.handle('master:pullFromEvent', (_e, eventId, replaceExisting = true) => service.pullMasterFromEvent(eventId, replaceExisting));
     // Numbering
     electron_1.ipcMain.handle('numbering:generate', (_e, eventId, config) => service.generateNumbers(eventId, config));
     // Class settings
@@ -100,6 +133,7 @@ function registerIpcHandlers(service) {
     electron_1.ipcMain.handle('rooms:list', (_e, eventId) => service.listRooms(eventId));
     electron_1.ipcMain.handle('rooms:create', (_e, eventId, input) => service.createRoom(eventId, input));
     electron_1.ipcMain.handle('rooms:batchCreate', (_e, eventId, count, cap) => service.batchCreateRooms(eventId, count, cap));
+    electron_1.ipcMain.handle('rooms:generateFromClasses', (_e, eventId, mappings) => service.generateRoomsFromClassMapping(eventId, mappings));
     electron_1.ipcMain.handle('rooms:update', (_e, id, input) => service.updateRoom(id, input));
     electron_1.ipcMain.handle('rooms:delete', (_e, id) => {
         service.deleteRoom(id);
@@ -208,8 +242,33 @@ function registerIpcHandlers(service) {
         const bytes = await service.generateBeritaAcaraPdfForEvent(eventId);
         return Buffer.from(bytes).toString('base64');
     });
+    electron_1.ipcMain.handle('pdf:ljk', async (_e, eventId, options) => {
+        const bytes = await service.generateLjkPdfForEvent(eventId, options);
+        return Buffer.from(bytes).toString('base64');
+    });
     electron_1.ipcMain.handle('pdf:panduan', async () => {
         const bytes = await service.generatePanduanPdf();
+        return Buffer.from(bytes).toString('base64');
+    });
+    // Kartu Ujian Praktik (Kelas 9 standalone)
+    electron_1.ipcMain.handle('praktik:getState', () => service.getPraktikState());
+    electron_1.ipcMain.handle('praktik:saveConfig', (_e, input) => service.savePraktikConfig(input));
+    electron_1.ipcMain.handle('praktik:excelTemplate', async () => {
+        const bytes = service.getTemplateExcel('ASAJ');
+        return saveBinaryWithDialog('Template_Peserta_Kelas9_Praktik.xlsx', [{ name: 'Excel Workbook', extensions: ['xlsx'] }], bytes, true);
+    });
+    electron_1.ipcMain.handle('praktik:excelPreview', (_e, base64Bytes, replaceExisting) => {
+        const buf = new Uint8Array(Buffer.from(base64Bytes, 'base64'));
+        return service.previewPraktikExcel(buf, replaceExisting);
+    });
+    electron_1.ipcMain.handle('praktik:excelCommit', (_e, rows, replaceExisting) => service.commitPraktikExcelImport(rows, replaceExisting));
+    electron_1.ipcMain.handle('praktik:clearStudents', () => {
+        service.clearPraktikStudents();
+        return true;
+    });
+    electron_1.ipcMain.handle('praktik:generateNumbers', (_e, config) => service.generatePraktikNumbers(config));
+    electron_1.ipcMain.handle('pdf:kartuPraktik', async (_e, options) => {
+        const bytes = await service.generateKartuPraktikPdfForModule(options);
         return Buffer.from(bytes).toString('base64');
     });
     electron_1.ipcMain.handle('pdf:bundleZip', async (_e, eventId, colorOpts) => {

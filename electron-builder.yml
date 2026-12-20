@@ -8,13 +8,10 @@ files:
   - dist/**/*
   - dist-electron/**/*
   - assets/fonts/**/*
-  - assets/seed/**/*
   - package.json
 extraResources:
   - from: assets/fonts
     to: assets/fonts
-  - from: assets/seed
-    to: assets/seed
 extraMetadata:
   main: dist-electron/main/index.js
 asar: true
@@ -33,6 +30,7 @@ win:
 portable:
   artifactName: "SIMPU-Ujian-Portable-${version}-${arch}.${ext}"
 nsis:
+  artifactName: "SIMPU-Ujian-Setup-${version}-${arch}.${ext}"
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
